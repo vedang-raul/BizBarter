@@ -28,6 +28,7 @@ import {
 import { Loader2, User as UserIcon } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { UserRatingDisplay } from "@/components/review-dialog";
 
 const profileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -110,7 +111,8 @@ export default function ProfilePage() {
               <div>
                 <h2 className="text-xl font-semibold">{user?.name}</h2>
                 <p className="text-muted-foreground">@{user?.username}</p>
-                <p className="text-sm text-muted-foreground">{user?.role || "Member"}</p>
+                <p className="text-sm text-muted-foreground mb-1">{user?.role || "Member"}</p>
+                {user && <UserRatingDisplay userId={user.id} showLabel />}
               </div>
             </div>
           </CardContent>

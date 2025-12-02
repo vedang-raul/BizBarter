@@ -4,6 +4,7 @@ import {
   requests, 
   barterProposals, 
   messages,
+  reviews,
   type User, 
   type InsertUser, 
   type Offer,
@@ -14,6 +15,8 @@ import {
   type InsertBarterProposal,
   type Message,
   type InsertMessage,
+  type Review,
+  type InsertReview,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, or, desc } from "drizzle-orm";
@@ -63,6 +66,13 @@ export interface IStorage {
   // Messages
   getMessagesByProposal(proposalId: number): Promise<(Message & { sender: Pick<User, "id" | "name"> })[]>;
   createMessage(message: InsertMessage): Promise<Message>;
+  createMessageWithSender(message: InsertMessage): Promise<Message & { sender: Pick<User, "id" | "name"> }>;
+  
+  // Reviews
+  getReviewsByUser(userId: number): Promise<(Review & { reviewer: Pick<User, "id" | "name"> })[]>;
+  getReviewForProposal(proposalId: number, reviewerId: number): Promise<Review | undefined>;
+  createReview(review: InsertReview): Promise<Review>;
+  getUserRating(userId: number): Promise<{ averageRating: number; totalReviews: number }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -469,6 +479,79 @@ export class DatabaseStorage implements IStorage {
   async createMessage(message: InsertMessage): Promise<Message> {
     const [newMessage] = await db.insert(messages).values(message).returning();
     return newMessage;
+  }
+
+  async createMessageWithSender(message: InsertMessage): Promise<Message & { sender: Pick<User, "id" | "name"> }> {
+    const [newMessage] = await db.insert(messages).values(message).returning();
+    const [sender] = await db.select({
+      id: users.id,
+      name: users.name,
+    }).from(users).where(eq(users.id, message.senderId));
+    
+    return {
+      ...newMessage,
+      sender,
+    };
+  }
+
+  // Reviews
+  async getReviewsByUser(userId: number): Promise<(Review & { reviewer: Pick<User, "id" | "name"> })[]> {
+    const reviewsList = await db
+      .select()
+      .from(reviews)
+      .where(eq(reviews.revieweeId, userId))
+      .orderBy(desc(reviews.createdAt));
+
+    const results = await Promise.all(
+      reviewsList.map(async (review) => {
+        const [reviewer] = await db.select({
+          id: users.id,
+          name: users.name,
+        }).from(users).where(eq(users.id, review.reviewerId));
+
+        return {
+          ...review,
+          reviewer,
+        };
+      })
+    );
+
+    return results;
+  }
+
+  async getReviewForProposal(proposalId: number, reviewerId: number): Promise<Review | undefined> {
+    const [review] = await db
+      .select()
+      .from(reviews)
+      .where(and(
+        eq(reviews.barterProposalId, proposalId),
+        eq(reviews.reviewerId, reviewerId)
+      ));
+    return review || undefined;
+  }
+
+  async createReview(review: InsertReview): Promise<Review> {
+    const [newReview] = await db.insert(reviews).values(review).returning();
+    return newReview;
+  }
+
+  async getUserRating(userId: number): Promise<{ averageRating: number; totalReviews: number }> {
+    const userReviews = await db
+      .select()
+      .from(reviews)
+      .where(eq(reviews.revieweeId, userId));
+
+    if (userReviews.length === 0) {
+      return { averageRating: 0, totalReviews: 0 };
+    }
+
+    const totalRating = userReviews.reduce((sum, r) => sum + r.rating, 0);
+    const averageRating = totalRating / userReviews.length;
+
+    return {
+      averageRating: Math.round(averageRating * 10) / 10,
+      totalReviews: userReviews.length,
+    };
   }
 }
 

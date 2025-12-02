@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
+import { UserRatingDisplay } from "@/components/review-dialog";
 import {
   Dialog,
   DialogContent,
@@ -340,7 +341,7 @@ function CommunityCard({
             </Avatar>
             <div>
               <div className="text-sm font-medium">{item.user.name}</div>
-              <div className="text-xs text-muted-foreground">{item.user.role}</div>
+              <UserRatingDisplay userId={item.user.id} />
             </div>
           </div>
           {!isOwnItem && (

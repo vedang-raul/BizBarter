@@ -94,3 +94,30 @@ Preferred communication style: Simple, everyday language.
 ### Deployment Environment
 - **Replit**: Primary deployment platform with specific optimizations for Replit's environment
 - **Environment Variables**: DATABASE_URL (required), SESSION_SECRET (required), NODE_ENV for environment detection
+
+## Recent Changes
+
+### Real-time Messaging System
+- WebSocket server at `/ws` endpoint for real-time message delivery
+- Typing indicators and connection status monitoring
+- Messages broadcast to all participants in a barter proposal conversation
+
+### User Rating & Review System
+- Reviews table with rating (1-5 stars), comment, and foreign keys to proposal and reviewer
+- Reviews can only be created for COMPLETED barters
+- One review per user per proposal (prevent duplicate reviews)
+- UserRatingDisplay component shows average rating on profiles and community pages
+
+### Advanced Matching Algorithm (server/matching.ts)
+- Weighted scoring system: 40% category match, 30% location compatibility, 30% value similarity
+- Detects mutual matches (both parties can help each other) with bonus scoring
+- Related categories get partial credit (e.g., Design-Development, Marketing-Writing)
+- Returns top 10 suggestions sorted by compatibility score
+- Dashboard integration shows match summary with quick access to matches page
+
+### Key Routes
+- GET `/api/matches` - Get barter match suggestions for current user
+- GET `/api/matches/summary` - Get summary statistics (total/mutual matches, top categories)
+- GET `/api/users/:id/reviews` - Get reviews for a user
+- GET `/api/users/:id/rating` - Get user's average rating
+- POST `/api/barter-proposals/:id/reviews` - Submit review for completed barter

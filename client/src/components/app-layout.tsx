@@ -36,6 +36,7 @@ import {
   ChevronUp,
   ShieldCheck,
   PlusCircle,
+  Sparkles,
 } from "lucide-react";
 
 const navItems = [
@@ -63,6 +64,11 @@ const navItems = [
     title: "My Barters", 
     url: "/app/barters", 
     icon: MessageSquare,
+  },
+  { 
+    title: "Matches", 
+    url: "/app/matches", 
+    icon: Sparkles,
   },
 ];
 

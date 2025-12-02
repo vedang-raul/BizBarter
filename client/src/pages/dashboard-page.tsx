@@ -15,8 +15,15 @@ import {
   Users,
   TrendingUp,
   Clock,
+  Sparkles,
 } from "lucide-react";
 import type { Offer, Request, BarterProposal } from "@shared/schema";
+
+interface MatchSummary {
+  totalMatches: number;
+  mutualMatches: number;
+  topCategories: string[];
+}
 
 function StatCard({ 
   title, 
@@ -165,6 +172,10 @@ export default function DashboardPage() {
     queryKey: ["/api/barter-proposals"],
   });
 
+  const { data: matchSummary } = useQuery<MatchSummary>({
+    queryKey: ["/api/matches/summary"],
+  });
+
   const isLoading = offersLoading || requestsLoading || proposalsLoading;
 
   const activeOffers = offers.filter(o => o.active);
@@ -294,6 +305,46 @@ export default function DashboardPage() {
                     </Link>
                   </CardContent>
                 </Card>
+
+                {matchSummary && matchSummary.totalMatches > 0 && (
+                  <Card className="border-primary/20 bg-primary/5">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 text-primary" />
+                        Match Suggestions
+                      </CardTitle>
+                      <CardDescription>Based on your offers and requests</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-muted-foreground">Total Matches</span>
+                          <span className="font-semibold text-foreground" data-testid="text-dashboard-total-matches">{matchSummary.totalMatches}</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-muted-foreground">Mutual Matches</span>
+                          <span className="font-semibold text-green-600 dark:text-green-400" data-testid="text-dashboard-mutual-matches">{matchSummary.mutualMatches}</span>
+                        </div>
+                        {matchSummary.topCategories.length > 0 && (
+                          <div>
+                            <span className="text-sm text-muted-foreground block mb-1">Top Categories</span>
+                            <div className="flex flex-wrap gap-1">
+                              {matchSummary.topCategories.map((cat) => (
+                                <Badge key={cat} variant="secondary" className="text-xs">{cat}</Badge>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        <Link href="/app/matches" className="block pt-2">
+                          <Button className="w-full" data-testid="button-view-matches">
+                            <Sparkles className="mr-2 h-4 w-4" />
+                            View All Matches
+                          </Button>
+                        </Link>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
 
                 <Card>
                   <CardHeader>

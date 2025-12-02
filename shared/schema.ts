@@ -102,6 +102,17 @@ export const messages = pgTable("messages", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Reviews table - for rating users after completed barters
+export const reviews = pgTable("reviews", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  barterProposalId: integer("barter_proposal_id").notNull().references(() => barterProposals.id, { onDelete: "cascade" }),
+  reviewerId: integer("reviewer_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  revieweeId: integer("reviewee_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  rating: integer("rating").notNull(),
+  comment: text("comment"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   offers: many(offers),
@@ -109,6 +120,8 @@ export const usersRelations = relations(users, ({ many }) => ({
   initiatedProposals: many(barterProposals, { relationName: "initiator" }),
   receivedProposals: many(barterProposals, { relationName: "recipient" }),
   messages: many(messages),
+  reviewsGiven: many(reviews, { relationName: "reviewer" }),
+  reviewsReceived: many(reviews, { relationName: "reviewee" }),
 }));
 
 export const offersRelations = relations(offers, ({ one }) => ({
@@ -153,6 +166,7 @@ export const barterProposalsRelations = relations(barterProposals, ({ one, many 
     references: [requests.id],
   }),
   messages: many(messages),
+  reviews: many(reviews),
 }));
 
 export const messagesRelations = relations(messages, ({ one }) => ({
@@ -163,6 +177,23 @@ export const messagesRelations = relations(messages, ({ one }) => ({
   sender: one(users, {
     fields: [messages.senderId],
     references: [users.id],
+  }),
+}));
+
+export const reviewsRelations = relations(reviews, ({ one }) => ({
+  barterProposal: one(barterProposals, {
+    fields: [reviews.barterProposalId],
+    references: [barterProposals.id],
+  }),
+  reviewer: one(users, {
+    fields: [reviews.reviewerId],
+    references: [users.id],
+    relationName: "reviewer",
+  }),
+  reviewee: one(users, {
+    fields: [reviews.revieweeId],
+    references: [users.id],
+    relationName: "reviewee",
   }),
 }));
 
@@ -197,6 +228,11 @@ export const insertMessageSchema = createInsertSchema(messages).omit({
   createdAt: true,
 });
 
+export const insertReviewSchema = createInsertSchema(reviews).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -208,6 +244,8 @@ export type BarterProposal = typeof barterProposals.$inferSelect;
 export type InsertBarterProposal = z.infer<typeof insertBarterProposalSchema>;
 export type Message = typeof messages.$inferSelect;
 export type InsertMessage = z.infer<typeof insertMessageSchema>;
+export type Review = typeof reviews.$inferSelect;
+export type InsertReview = z.infer<typeof insertReviewSchema>;
 
 // Categories list for UI
 export const CATEGORIES = [

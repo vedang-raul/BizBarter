@@ -1,6 +1,6 @@
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
-import { Express } from "express";
+import { Express, RequestHandler } from "express";
 import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
@@ -14,6 +14,12 @@ declare global {
 }
 
 const scryptAsync = promisify(scrypt);
+
+// Export session middleware for WebSocket authentication
+let sessionMiddleware: RequestHandler | null = null;
+export function getSessionMiddleware(): RequestHandler | null {
+  return sessionMiddleware;
+}
 
 export async function hashPassword(password: string) {
   const salt = randomBytes(16).toString("hex");
@@ -41,8 +47,11 @@ export function setupAuth(app: Express) {
     },
   };
 
+  // Create and store session middleware for WebSocket use
+  sessionMiddleware = session(sessionSettings);
+
   app.set("trust proxy", 1);
-  app.use(session(sessionSettings));
+  app.use(sessionMiddleware);
   app.use(passport.initialize());
   app.use(passport.session());
 

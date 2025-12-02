@@ -6,10 +6,13 @@ import {
   insertOfferSchema, 
   insertRequestSchema, 
   insertBarterProposalSchema,
-  insertMessageSchema 
+  insertMessageSchema,
+  insertReviewSchema 
 } from "@shared/schema";
 import { z } from "zod";
 import { fromZodError } from "zod-validation-error";
+import { notifyNewProposal, notifyProposalUpdate, broadcastToProposal, generateWebSocketToken } from "./websocket";
+import { findMatches, getMatchingSummary } from "./matching";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -33,6 +36,18 @@ export async function registerRoutes(
     }
     next();
   };
+
+  // ===== WEBSOCKET TOKEN =====
+  
+  // Get a short-lived token for WebSocket authentication
+  app.get("/api/ws-token", requireAuth, async (req, res) => {
+    try {
+      const token = generateWebSocketToken(req.user!.id);
+      res.json({ token });
+    } catch (error) {
+      res.status(500).send("Failed to generate token");
+    }
+  });
 
   // ===== OFFERS ROUTES =====
 
@@ -257,6 +272,10 @@ export async function registerRoutes(
       }
       
       const proposal = await storage.createBarterProposal(validationResult.data);
+      
+      // Notify recipient via WebSocket
+      notifyNewProposal(proposal.recipientId, proposal);
+      
       res.status(201).json(proposal);
     } catch (error) {
       console.error("Failed to create barter proposal:", error);
@@ -280,6 +299,13 @@ export async function registerRoutes(
       }
       
       const updatedProposal = await storage.updateBarterProposal(proposalId, req.body);
+      
+      // Notify both parties via WebSocket
+      const otherUserId = req.user!.id === proposal.initiatorId 
+        ? proposal.recipientId 
+        : proposal.initiatorId;
+      notifyProposalUpdate(otherUserId, updatedProposal);
+      
       res.json(updatedProposal);
     } catch (error) {
       res.status(500).send("Failed to update barter proposal");
@@ -303,14 +329,139 @@ export async function registerRoutes(
         return res.status(403).send("Forbidden");
       }
       
-      const message = await storage.createMessage({
+      const message = await storage.createMessageWithSender({
         barterProposalId: proposalId,
         senderId: req.user!.id,
         content: req.body.content,
       });
+      
+      // Broadcast message to all clients subscribed to this proposal
+      broadcastToProposal(proposalId, {
+        type: "new_message",
+        message,
+      });
+      
       res.status(201).json(message);
     } catch (error) {
       res.status(500).send("Failed to create message");
+    }
+  });
+
+  // ===== REVIEWS ROUTES =====
+
+  // Get reviews for a user
+  app.get("/api/users/:id/reviews", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const reviews = await storage.getReviewsByUser(userId);
+      res.json(reviews);
+    } catch (error) {
+      res.status(500).send("Failed to fetch reviews");
+    }
+  });
+
+  // Get user rating
+  app.get("/api/users/:id/rating", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const rating = await storage.getUserRating(userId);
+      res.json(rating);
+    } catch (error) {
+      res.status(500).send("Failed to fetch rating");
+    }
+  });
+
+  // Check if user has already reviewed a completed barter
+  app.get("/api/barter-proposals/:id/my-review", requireAuth, async (req, res) => {
+    try {
+      const proposalId = parseInt(req.params.id);
+      const review = await storage.getReviewForProposal(proposalId, req.user!.id);
+      res.json(review || null);
+    } catch (error) {
+      res.status(500).send("Failed to fetch review");
+    }
+  });
+
+  // Submit a review for a completed barter
+  app.post("/api/barter-proposals/:id/reviews", requireAuth, async (req, res) => {
+    try {
+      const proposalId = parseInt(req.params.id);
+      const proposal = await storage.getBarterProposal(proposalId);
+      
+      if (!proposal) {
+        return res.status(404).send("Barter proposal not found");
+      }
+      
+      // Only allow initiator or recipient to review
+      if (proposal.initiatorId !== req.user!.id && proposal.recipientId !== req.user!.id) {
+        return res.status(403).send("Forbidden");
+      }
+      
+      // Only allow reviews for completed barters
+      if (proposal.status !== "COMPLETED") {
+        return res.status(400).send("Can only review completed barters");
+      }
+      
+      // Check if already reviewed
+      const existingReview = await storage.getReviewForProposal(proposalId, req.user!.id);
+      if (existingReview) {
+        return res.status(400).send("You have already reviewed this barter");
+      }
+      
+      // Determine the reviewee (the other party)
+      const revieweeId = req.user!.id === proposal.initiatorId 
+        ? proposal.recipientId 
+        : proposal.initiatorId;
+      
+      const validationResult = insertReviewSchema.safeParse({
+        barterProposalId: proposalId,
+        reviewerId: req.user!.id,
+        revieweeId,
+        rating: req.body.rating,
+        comment: req.body.comment,
+      });
+      
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          message: fromZodError(validationResult.error).message 
+        });
+      }
+      
+      // Validate rating is between 1 and 5
+      if (validationResult.data.rating < 1 || validationResult.data.rating > 5) {
+        return res.status(400).send("Rating must be between 1 and 5");
+      }
+      
+      const review = await storage.createReview(validationResult.data);
+      res.status(201).json(review);
+    } catch (error) {
+      console.error("Failed to create review:", error);
+      res.status(500).send("Failed to create review");
+    }
+  });
+
+  // ===== MATCHING ROUTES =====
+
+  // Get barter matches for current user
+  app.get("/api/matches", requireAuth, async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 10;
+      const matches = await findMatches(req.user!.id, limit);
+      res.json(matches);
+    } catch (error) {
+      console.error("Failed to find matches:", error);
+      res.status(500).send("Failed to find matches");
+    }
+  });
+
+  // Get matching summary for current user
+  app.get("/api/matches/summary", requireAuth, async (req, res) => {
+    try {
+      const summary = await getMatchingSummary(req.user!.id);
+      res.json(summary);
+    } catch (error) {
+      console.error("Failed to get matching summary:", error);
+      res.status(500).send("Failed to get matching summary");
     }
   });
 

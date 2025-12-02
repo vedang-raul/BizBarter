@@ -15,6 +15,7 @@ import CommunityPage from "@/pages/community-page";
 import BartersPage from "@/pages/barters-page";
 import ProfilePage from "@/pages/profile-page";
 import AdminPage from "@/pages/admin-page";
+import MatchesPage from "@/pages/matches-page";
 
 function Router() {
   return (
@@ -30,6 +31,7 @@ function Router() {
       <ProtectedRoute path="/app/barters" component={BartersPage} />
       <ProtectedRoute path="/app/barters/:id" component={BartersPage} />
       <ProtectedRoute path="/app/profile" component={ProfilePage} />
+      <ProtectedRoute path="/app/matches" component={MatchesPage} />
       <AdminRoute path="/app/admin" component={AdminPage} />
       <Route component={NotFound} />
     </Switch>
