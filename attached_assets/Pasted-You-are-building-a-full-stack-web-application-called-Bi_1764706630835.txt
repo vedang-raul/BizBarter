@@ -1,0 +1,311 @@
+You are building a full-stack web application called **BizBarter**.
+
+Goal:
+Create a production-ready barter marketplace for local entrepreneurs and small business owners to exchange services and products without cash. The style and language should feel community-focused, warm, and empowering (similar to a local entrepreneurship incubator), but DO NOT copy any existing website text verbatim. Use original copy inspired by themes like: "founders helping founders," "barter instead of burning cash," and "grow together through exchange."
+
+Tech Stack:
+- Framework: Next.js (latest, App Router) with TypeScript
+- Styling: Tailwind CSS
+- Backend: Next.js API routes
+- Database: PostgreSQL using Prisma ORM
+- Auth: Email/password auth with secure password hashing (bcrypt) + JWT or NextAuth-style session handling (stored in HTTP-only cookies)
+- Deployment: Make it runnable on Replit with minimal setup. Include a clear README with setup steps and environment variables.
+
+High-Level Features:
+1. Marketing Landing Page (Public)
+2. User Authentication & Profiles
+3. Offers & Requests (Barter Listings)
+4. Barter Proposals & Matchmaking
+5. Messaging / Conversation Thread per Barter
+6. Simple “Barter Status” Tracking (Requested → Accepted → Completed)
+7. Basic Admin Tools (view users & listings, no complex RBAC needed)
+8. Responsive design (mobile-first)
+
+========================
+1) LANDING PAGE (PUBLIC)
+========================
+
+Create a high-conversion landing page at route `/` that sells BizBarter to:
+- Solo founders
+- Freelancers
+- Early-stage startup teams
+- Local small business owners
+
+Sections:
+- Hero:
+  - Headline example (write your own variation): 
+    "Trade skills, not cash. Welcome to BizBarter."
+  - Subheadline: 
+    A sentence about exchanging services/products with other founders in your local ecosystem (e.g., “Swap design for legal advice, bookkeeping for marketing, development for photography”).
+  - Primary CTA: “Join the Barter Community”
+  - Secondary CTA: “See How It Works”
+- “How It Works” (3 steps):
+  1. List what you can offer.
+  2. Share what you need.
+  3. Match, message, and barter.
+- “Who It’s For”:
+  - Solo founders, freelancers, startups, small businesses.
+- “Why Barter Instead of Cash?”:
+  - Talk about saving runway, building relationships, and creating mutual value.
+- Testimonials (seed fake but realistic testimonials with names, roles, and small local-business vibes).
+- Footer with links: About, Terms, Privacy, Contact.
+
+Design:
+- Use Tailwind.
+- Palette: warm, community-centric colors:
+  - Must include a primary accent color in the yellow/gold family for “energy & optimism”
+  - Secondary accent in teal/green for “growth & trust”
+  - Lots of white/neutral background for cleanliness.
+- Use simple illustration placeholders (e.g., silhouettes or icon-based visuals, no need for actual images).
+
+========================
+2) AUTHENTICATION & USERS
+========================
+
+Requirements:
+- Email + password sign up and login.
+- Secure password hashing with bcrypt.
+- Store auth tokens in HTTP-only cookies.
+- Protect all app routes under `/app` (or similar) so only authenticated users can see barter functionality.
+
+User Model (Prisma):
+- id (string or UUID)
+- name
+- email (unique)
+- hashedPassword
+- createdAt
+- updatedAt
+- profile fields:
+  - companyName (optional)
+  - role (e.g., Founder, Freelancer, Small Business Owner)
+  - about (short bio)
+  - skills (string array or comma-separated)
+  - city
+  - country
+  - website (optional)
+  - linkedin (optional)
+
+Pages:
+- `/auth/login`
+- `/auth/register`
+- `/auth/logout` (API route)
+- After login, redirect to `/app/dashboard`.
+
+========================
+3) OFFERS & REQUESTS (BARTER LISTINGS)
+========================
+
+Users should be able to create:
+- OFFERS: “What I can give”
+- REQUESTS: “What I need”
+
+Prisma Models:
+
+Offer:
+- id
+- userId (relation to User)
+- title
+- description
+- category (string; e.g., Design, Development, Legal, Marketing, Coaching, Admin, Other)
+- estimatedValue (number, optional – e.g. dollar-equivalent)
+- isRemoteFriendly (boolean)
+- city
+- country
+- createdAt
+- updatedAt
+- active (boolean)
+
+Request:
+- id
+- userId
+- title
+- description
+- category
+- estimatedValue (optional)
+- isRemoteFriendly
+- city
+- country
+- createdAt
+- updatedAt
+- active (boolean)
+
+UI & Flows:
+- `/app/offers`
+  - List user’s offers
+  - Button: “Create New Offer”
+  - In-page form or separate page `/app/offers/new` with validation
+- `/app/requests`
+  - Same pattern for requests
+
+Add ability to:
+- Edit / deactivate existing offers and requests
+- Filter by category, local/remote, and search by keyword
+
+========================
+4) BARTER PROPOSALS (CORE MATCHING)
+========================
+
+Goal:
+Allow one user to propose a barter deal to another user that connects:
+- One of the initiator’s offers, and
+- One of the target’s offers OR a target’s request.
+
+Prisma Model:
+
+BarterProposal:
+- id
+- initiatorId (User)
+- recipientId (User)
+- initiatorOfferId (Offer, nullable)
+- initiatorRequestId (Request, nullable)
+- recipientOfferId (Offer, nullable)
+- recipientRequestId (Request, nullable)
+- message (initial proposal message)
+- status: enum [ "PENDING", "ACCEPTED", "DECLINED", "COMPLETED", "CANCELLED" ]
+- createdAt
+- updatedAt
+
+Rules:
+- At least one of `initiatorOfferId` or `initiatorRequestId` must be set.
+- At least one of `recipientOfferId` or `recipientRequestId` must be set.
+
+UI:
+- From an offer/request listing (e.g., browsing others’ offers), user can click “Propose Barter”.
+- Show a modal:
+  - Choose which of *my* offers/requests I want to include.
+  - Show a text box for a message: what I propose and why.
+- Create the proposal via API.
+- Redirect to the proposal detail or conversation view.
+
+Status Transitions:
+- PENDING → ACCEPTED / DECLINED / CANCELLED
+- ACCEPTED → COMPLETED (after both parties agree work is done)
+- Show clear pill-style status badges in the UI.
+
+========================
+5) MESSAGING / CONVERSATION THREAD
+========================
+
+For each BarterProposal, create a minimal messaging thread so both parties can communicate.
+
+Prisma Model:
+
+Message:
+- id
+- barterProposalId
+- senderId
+- content (text)
+- createdAt
+
+UI:
+- `/app/barters/[id]`
+  - Show proposal summary at top (who, what, which offers/requests)
+  - Show status and buttons for Accept/Decline/Mark Completed based on current user role.
+  - Below, show chat-like thread of messages.
+  - Input box + send button to post a message.
+- Real-time is not required; simple polling or page reload is fine for now.
+
+========================
+6) DASHBOARD
+========================
+
+Create `/app/dashboard` with:
+
+For the logged-in user:
+- Summary cards:
+  - “My Active Offers”
+  - “My Active Requests”
+  - “Open Barter Proposals” (as initiator & recipient)
+- List:
+  - Recent barter proposals (with status and quick link)
+- Quick actions:
+  - “Create an Offer”
+  - “Create a Request”
+  - “Browse Community Offers” (link to a community browse page)
+
+========================
+7) COMMUNITY BROWSE & SEARCH
+========================
+
+Create `/app/community` page:
+
+- Tabs or filters for:
+  - All Offers
+  - All Requests
+- Filters:
+  - Category dropdown
+  - Local vs Remote
+  - Search bar (title + description)
+- Each card shows:
+  - Title
+  - Owner name & role
+  - Category
+  - City / Remote
+  - “Propose Barter” button
+
+========================
+8) SIMPLE ADMIN VIEW
+========================
+
+Create `/app/admin` protected by a basic check (e.g., an `isAdmin` boolean on the User model). Seed a default admin user in the seed script.
+
+Admin page:
+- Tables with:
+  - Users
+  - Offers
+  - Requests
+  - Barter Proposals
+- Read-only is fine initially; optional toggles to deactivate offers/requests if simple to implement.
+
+========================
+9) PROJECT STRUCTURE & QUALITY
+========================
+
+- Use Next.js App Router with a clean folder structure:
+  - `app/(public)/...` for public pages
+  - `app/(auth)/auth/...` for auth pages
+  - `app/(app)/app/...` for the application dashboard and features
+- Use Prisma migrations and include a seed script:
+  - Seed a few fake users, offers, requests, and barter proposals.
+- Add Zod or similar validation on server-side for key forms.
+- Handle errors gracefully with UI feedback.
+- Ensure all forms have basic field validation and meaningful error messages.
+
+========================
+10) README & ENV SETUP
+========================
+
+Create a `README.md` that includes:
+
+- Project overview
+- Features list
+- Tech stack
+- How to run locally on Replit:
+  - `npm install`
+  - `npx prisma migrate dev`
+  - `npx prisma db seed`
+  - `npm run dev`
+- Environment variables needed, for example:
+  - `DATABASE_URL` (Postgres)
+  - `JWT_SECRET` or similar
+- Default seeded admin credentials.
+
+========================
+11) STYLE & LANGUAGE GUIDELINES
+========================
+
+- Tone: friendly, supportive, founder-to-founder, community-first.
+- Emphasize:
+  - “Barter instead of burning cash”
+  - “Unlock underused skills in your community”
+  - “Relationships and trust over transactions”
+- Avoid copying text from any existing website; write original, on-brand copy.
+
+Please generate:
+- All necessary Next.js pages & API routes
+- Prisma schema and migration
+- Seed script
+- Tailwind configuration
+- Basic responsive UI with a polished, modern layout.
+
+The final result should be a **working BizBarter app** that I can run directly on Replit, sign up as a user, create offers and requests, propose barters, chat within a proposal, and track status from pending to completed.
