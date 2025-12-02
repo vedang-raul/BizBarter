@@ -99,6 +99,9 @@ Preferred communication style: Simple, everyday language.
 
 ### Real-time Messaging System
 - WebSocket server at `/ws` endpoint for real-time message delivery
+- Token-based authentication: clients get short-lived HMAC-signed tokens via authenticated REST endpoint (`GET /api/ws-token`)
+- Tokens are one-time use, expire in 60 seconds, and prevent impersonation attacks
+- Proposal subscription verified against database to ensure user is part of the conversation
 - Typing indicators and connection status monitoring
 - Messages broadcast to all participants in a barter proposal conversation
 
