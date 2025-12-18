@@ -1,0 +1,79 @@
+{
+  "colorScheme": "light",
+  "fonts": [
+    {
+      "family": "Outfit",
+      "count": 57
+    },
+    {
+      "family": "sans-serif",
+      "count": 57
+    }
+  ],
+  "colors": {
+    "primary": "#4B5563",
+    "accent": "#1A73E8",
+    "background": "#FFFFFF",
+    "textPrimary": "#1A73E8",
+    "link": "#1A73E8"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "Outfit",
+      "heading": "Outfit"
+    },
+    "fontStacks": {
+      "body": [
+        "Outfit",
+        "sans-serif"
+      ],
+      "heading": [
+        "Outfit",
+        "sans-serif"
+      ],
+      "paragraph": [
+        "Outfit",
+        "sans-serif"
+      ]
+    },
+    "fontSizes": {
+      "h1": "60px",
+      "h2": "36px",
+      "body": "20px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "0px"
+  },
+  "components": {},
+  "images": {
+    "logo": "https://bizstartsbarter.com/lovable-uploads/107f73f4-2377-4dbd-9644-12a2ceb1a03d.png",
+    "favicon": "https://bizstartsbarter.com/lovable-uploads/107f73f4-2377-4dbd-9644-12a2ceb1a03d.png",
+    "ogImage": "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/88bc8cbb-6b83-430d-b6a7-ead61f864d67/id-preview-6273920c--c423bf5c-2f39-475a-a046-7fcc02ce8f12.lovable.app-1750098403403.png"
+  },
+  "__framework_hints": [],
+  "__llm_logo_reasoning": {
+    "selectedIndex": 0,
+    "reasoning": "Strong indicators: in header, no link (brand logos usually link to homepage, penalty), header location, visible, top-left position, highest logo on page, alt matches logo/brand, alt contains brand name \"BizBarter\", reasonable size. Score: 92 (clear winner by 92 points)",
+    "confidence": 0.9
+  },
+  "__llm_button_reasoning": {
+    "primary": {
+      "index": -1,
+      "text": "N/A",
+      "reasoning": "LLM failed"
+    },
+    "secondary": {
+      "index": -1,
+      "text": "N/A",
+      "reasoning": "LLM failed"
+    },
+    "confidence": 0
+  },
+  "confidence": {
+    "buttons": 0,
+    "colors": 0,
+    "overall": 0
+  }
+}

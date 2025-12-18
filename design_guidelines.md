@@ -1,16 +1,16 @@
 # BizBarter Design Guidelines
 
 ## Design Approach
-**Reference-Based Approach**: Drawing inspiration from community-focused platforms like Meetup (warm community feeling), LinkedIn (professional trust), and Airbnb (approachable marketplace aesthetics), while maintaining a unique founder-to-founder identity.
+**Reference-Based Approach**: Following the bizstartsbarter.com brand identity with a clean, modern, professional look. Blue accent colors convey trust and reliability, while a warm cream background creates an approachable marketplace feel.
 
 ## Core Design Principles
 1. **Community First**: Warm, approachable, and empowering - this is founders helping founders
-2. **Trust & Transparency**: Clear status indicators, honest communication of value
-3. **Accessible Simplicity**: Easy to understand and navigate for non-technical founders
-4. **Human Touch**: Prioritize personal connections over cold transactions
+2. **Trust & Transparency**: Blue accent colors reinforce reliability and professionalism
+3. **Accessible Simplicity**: Clean, uncluttered layouts that are easy to navigate
+4. **Modern Professionalism**: Contemporary design language that appeals to business owners
 
 ## Typography
-- **Primary Font**: Inter or DM Sans (Google Fonts) - modern, friendly, highly readable
+- **Primary Font**: Outfit (Google Fonts) - modern, clean, highly readable geometric sans-serif
 - **Headings**: 
   - Hero H1: 3xl to 6xl (font-semibold)
   - Section H2: 2xl to 4xl (font-semibold)
@@ -19,17 +19,21 @@
 - **Small Text/Labels**: sm (font-medium for emphasis)
 
 ## Color System
-- **Primary (Energy)**: Yellow/Gold family - `#F59E0B` (amber-500) for CTAs, accents, active states
-- **Secondary (Trust)**: Teal/Green - `#14B8A6` (teal-500) for success states, secondary actions
-- **Neutral Base**: 
-  - Backgrounds: white, gray-50, gray-100
-  - Text: gray-900 (headings), gray-700 (body), gray-500 (muted)
-  - Borders: gray-200, gray-300
+- **Primary (Trust)**: Blue - `#1A73E8` (hsl 217 82% 51%) for CTAs, accents, active states, links
+- **Text Colors**: 
+  - Primary text: Gray `#4B5563` (hsl 220 9% 34%)
+  - Headings: Dark gray (hsl 220 9% 20%)
+  - Muted: Gray (hsl 220 9% 45%)
+- **Backgrounds**: 
+  - Main: Warm cream/off-white (hsl 40 20% 97%)
+  - Cards: Pure white
+  - Sidebar: Light cream (hsl 40 15% 95%)
+- **Borders**: Light gray (hsl 220 9% 88%)
 - **Status Colors**:
-  - Pending: amber-100 bg with amber-700 text
-  - Accepted: teal-100 bg with teal-700 text
-  - Declined: red-100 bg with red-700 text
-  - Completed: green-100 bg with green-700 text
+  - Pending: Blue-100 bg with blue-700 text
+  - Accepted: Green-100 bg with green-700 text
+  - Declined: Red-100 bg with red-700 text
+  - Completed: Emerald-100 bg with emerald-700 text
 
 ## Layout System
 **Spacing Units**: Use Tailwind units 2, 4, 6, 8, 12, 16, 20, 24 consistently
@@ -42,58 +46,55 @@
 ## Component Library
 
 ### Navigation
-- **Public Header**: Transparent or white bg, sticky top-0, logo left, nav links center, "Join" CTA right (amber button)
-- **App Header**: White bg with subtle shadow, user profile dropdown right, notification bell, breadcrumb navigation
+- **Public Header**: White bg, sticky top-0, logo left, nav links center, "Get Started" CTA right (blue button)
+- **App Header**: White bg with subtle shadow, user profile dropdown right, notification bell
 - **Sidebar (Dashboard)**: Left sidebar on desktop (w-64), collapsible on tablet, bottom nav on mobile
 
 ### Buttons
-- **Primary CTA**: bg-amber-500 text-white rounded-lg px-6 py-3 font-medium hover:bg-amber-600
-- **Secondary**: border-2 border-teal-500 text-teal-700 rounded-lg px-6 py-3 hover:bg-teal-50
-- **Ghost**: text-gray-700 hover:bg-gray-100 rounded-lg px-4 py-2
+- **Primary CTA**: bg-primary (blue) text-white rounded-lg px-6 py-3 font-medium hover state handled automatically
+- **Secondary/Outline**: border border-input text-foreground rounded-lg px-6 py-3 hover:bg-accent
+- **Ghost**: text-foreground hover:bg-muted rounded-lg px-4 py-2
 - **Status Pills**: Rounded-full px-4 py-1.5 text-sm font-medium with appropriate status colors
 
 ### Cards
-- **Offer/Request Cards**: White bg, rounded-xl, shadow-sm border border-gray-200, p-6, hover:shadow-md transition
-- **User Profile Cards**: Rounded-lg with avatar, name, role, skills as tags (bg-gray-100 rounded-full px-3 py-1)
-- **Barter Proposal Cards**: Two-column split showing initiator's offer left, recipient's offer right, with arrow between
+- **Offer/Request Cards**: White bg, rounded-xl, shadow-sm border border-border, p-6, hover:shadow-md transition
+- **User Profile Cards**: Rounded-lg with avatar, name, role, skills as tags (bg-muted rounded-full px-3 py-1)
+- **Barter Proposal Cards**: Two-column split showing initiator's offer left, recipient's offer right
 
 ### Forms
-- **Input Fields**: border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-amber-500 focus:border-amber-500
-- **Labels**: text-sm font-medium text-gray-700 mb-2
+- **Input Fields**: border border-input rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-primary
+- **Labels**: text-sm font-medium text-foreground mb-2
 - **Textareas**: Same as inputs with min-h-32
 - **Select Dropdowns**: Styled consistently with inputs
-- **Error States**: border-red-500 with text-red-600 error message below
+- **Error States**: border-destructive with text-destructive error message below
 
 ### Messaging Interface
-- **Chat Bubble (Sent)**: bg-amber-500 text-white rounded-2xl rounded-br-sm p-4 ml-auto max-w-md
-- **Chat Bubble (Received)**: bg-gray-100 text-gray-900 rounded-2xl rounded-bl-sm p-4 mr-auto max-w-md
+- **Chat Bubble (Sent)**: bg-primary text-primary-foreground rounded-2xl rounded-br-sm p-4 ml-auto max-w-md
+- **Chat Bubble (Received)**: bg-muted text-foreground rounded-2xl rounded-bl-sm p-4 mr-auto max-w-md
 - **Input Bar**: Fixed bottom with white bg, shadow-lg, px-4 py-3
 
 ### Status Tracking
-- **Progress Indicator**: Horizontal stepper showing Pending → Accepted → Completed with connecting lines, current step highlighted in amber
+- **Progress Indicator**: Horizontal stepper showing Pending -> Accepted -> Completed with connecting lines, current step highlighted in primary blue
 
 ## Landing Page Specific
 
 ### Hero Section
-- **Layout**: Full-width bg-gradient-to-br from-amber-50 to-teal-50, min-h-screen flex items-center
-- **Content**: Centered max-w-4xl with oversized headline, subheadline, two-button CTA group (primary + ghost)
-- **Visual**: Hero illustration/image showing diverse founders shaking hands or exchanging symbols (design, code, legal icons) - use warm, friendly illustration style
+- **Layout**: Full-width bg-background (warm cream), min-h-screen flex items-center
+- **Content**: Split layout - text left, image right
+- **Headline**: Large with accent word in primary blue color
+- **Visual**: Photo of local business/artisan workspace
 
 ### How It Works
-- **Layout**: 3-column grid (stack on mobile) with numbered icons (1, 2, 3 in amber circles)
-- **Icons**: Large circular bg-teal-100 containers with teal icons for List, Match, Barter
+- **Layout**: 3-column grid (stack on mobile) with numbered steps
+- **Icons**: Large circular bg-primary/10 containers with primary icons
 - **Spacing**: py-20 section with gap-8 between columns
 
 ### Who It's For
 - **Layout**: 2x2 grid or horizontal 4-card layout
-- **Cards**: Icon + title + short description, bg-white rounded-xl p-6 with subtle shadow
-
-### Testimonials
-- **Layout**: 3-column grid with quote cards
-- **Card Design**: bg-white rounded-xl p-8, italic quote, avatar + name + role below, subtle left border in teal
+- **Cards**: Icon + title + short description, bg-card rounded-xl p-6 with subtle shadow
 
 ### Footer
-- **Layout**: bg-gray-900 text-white pt-16 pb-8
+- **Layout**: bg-card pt-16 pb-8
 - **Structure**: 4-column grid (About, Features, Legal, Connect) with social icons and copyright
 
 ## Dashboard Layout
@@ -107,18 +108,17 @@
 - **Empty States**: Centered with illustration, friendly message, and CTA to create offer/request
 
 ## Admin Panel
-- **Tables**: Full-width with alternating row colors (white/gray-50), sticky header, sortable columns
+- **Tables**: Full-width with alternating row colors, sticky header, sortable columns
 - **Actions**: Icon buttons in last column (view, edit, deactivate) with tooltips
 
 ## Images
-- **Hero Image**: Large illustration showing diverse entrepreneurs collaborating - warm color palette matching brand (amber/teal accents), positioned center or right side of hero section
-- **Section Breaks**: Small decorative illustrations between major sections (handshake, exchange arrows, community icons)
+- **Hero Image**: Photo of local business or artisan workspace - warm, authentic feel
 - **Placeholder Avatars**: Use colored circles with initials for user profiles (generate color from user name hash)
 
 ## Responsive Behavior
 - **Breakpoints**: Mobile-first, tablet (md:768px), desktop (lg:1024px), wide (xl:1280px)
 - **Navigation**: Hamburger menu on mobile, full nav on desktop
-- **Grid Collapsing**: 3-col → 2-col → 1-col pattern
+- **Grid Collapsing**: 3-col -> 2-col -> 1-col pattern
 - **Typography Scaling**: Reduce heading sizes by 1-2 levels on mobile
 
 ## Animations
