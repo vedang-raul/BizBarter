@@ -374,7 +374,13 @@ export default function AuthPage() {
       <div className="container mx-auto px-4 py-8">
         <div className="mb-8">
           <Link href="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-            <HandshakeIcon className="w-6 h-6 text-primary" />
+
+            <img 
+              src="/logo/pic.png"
+              alt="BizBarter Logo" 
+              className="w-8 h-8 object-contain"
+            />
+
             <span className="text-lg font-semibold text-foreground">BizBarter</span>
           </Link>
         </div>
