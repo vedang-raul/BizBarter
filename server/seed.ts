@@ -112,6 +112,98 @@ async function seed() {
       country: "USA",
       isAdmin: true,
     },
+
+    //new one
+
+    {
+      username: "liza_public_speaking", //6
+      email: "liza@numberswise.com",
+      password: await hashPassword("Demo123!"),
+      name: "Liza Philips",
+      companyName: "Public Speaking Coaching",
+      role: "Coaching",
+      about: "we provide best Coaching to gain confidence in Public speaking",
+      skills: "Coaching, Training, Personal Development",
+      city: "Chicago",
+      country: "USA",
+      website: "https://numberswise.com",
+      isAdmin: false,
+    },
+
+    {
+      username: "max_affiliates",  //7
+      email: "max@clickrevenuepro.com",
+      password: await hashPassword("Demo123!"),
+      name: "Maxwell Carter",
+      companyName: "ClickRevenue Pro",
+      role: "Affiliate Marketing Strategist",
+      about: "7-figure affiliate marketer teaching others to build passive income streams through ethical affiliate marketing, SEO, and content monetization.",
+      skills: "SEO, Content Strategy, Conversion Optimization, Analytics, Niche Research",
+      city: "Austin",
+      country: "USA",
+      website: "https://clickrevenuepro.com",
+      isAdmin: false,
+    },
+
+    {
+      username: "chef_marco", //8
+      email: "marco@artisanpantry.com",
+      password: await hashPassword("Demo123!"),
+      name: "Marco Rossi",
+      companyName: "Artisan Pantry Co.",
+      role: "Head Chef & Product Developer",
+      about: "Award-winning chef turned food entrepreneur, creating premium sauces, spices, and meal kits for gourmet home cooking.",
+      skills: "Recipe Development, Food Safety, Product Scaling, Branding, Distribution",
+      city: "Portland",
+      country: "USA",
+      website: "https://artisanpantry.com",
+      isAdmin: false,
+    },
+
+    {
+      username: "social_savvy_sam", //9
+      email: "sam@contentvibes.com",
+      password: await hashPassword("Demo123!"),
+      name: "Samantha Lee",
+      companyName: "Content Vibes Agency",
+      role: "Creative Director",
+      about: "Helping brands tell compelling stories through short-form video, Reels, and TikTok content that drives engagement and conversions.",
+      skills: "Video Editing, Storytelling, Platform Algorithms, Trend Forecasting, Analytics",
+      city: "Los Angeles",
+      country: "USA",
+      website: "https://contentvibes.com",
+      isAdmin: false,
+    },
+
+    {
+      username: "scent_craft", //10
+      email: "ava@scentcraftstudio.com",
+      password: await hashPassword("Demo123!"),
+      name: "Ava Johnson",
+      companyName: "ScentCraft Studio",
+      role: "Founder & Artisan",
+      about: "Creating eco-friendly, soy-based candles with unique fragrance blends. Teaching others to start their own candle-making businesses.",
+      skills: "Scent Blending, Wax Chemistry, Product Photography, E-commerce, Sustainable Sourcing",
+      city: "Seattle",
+      country: "USA",
+      website: "https://scentcraftstudio.com",
+      isAdmin: false,
+    },
+
+    {
+      username: "handmade_by_juan", //11
+      email: "juan@localartisanhub.com",
+      password: await hashPassword("Demo123!"),
+      name: "Juan Garcia",
+      companyName: "Local Artisan Hub",
+      role: "Artisan & Marketplace Curator",
+      about: "Creating and curating handmade leather goods while helping other artisans sell through farmers markets, pop-ups, and online platforms.",
+      skills: "Leather Crafting, Market Vending, Product Pricing, Customer Experience, Wholesale",
+      city: "Denver",
+      country: "USA",
+      website: "https://localartisanhub.com",
+      isAdmin: false,
+    }
   ];
 
   const createdUsers: { id: number; name: string }[] = [];
@@ -229,6 +321,102 @@ async function seed() {
       estimatedValue: 1800,
       isRemoteFriendly: true,
       city: "Chicago",
+      country: "USA",
+      active: true,
+    },
+         // new one
+    {
+      userId: createdUsers[6].id, // Liza - Finance
+      title: "Public Speaking Coaching ",
+      description: "Become confident in public speaking after just watching 60 mins video.",
+      category: "Coaching",
+      estimatedValue: 160,
+      isRemoteFriendly: true,
+      city: "Chicago",
+      country: "USA",
+      active: true,
+    },
+
+    {
+      userId: createdUsers[6].id, // Liza - Finance
+      title: "Affiliated Marketing Training ",
+      description: "2 hours of affiliated marketing training to help your business grow.",
+      category: "Coaching",
+      estimatedValue: 250,
+      isRemoteFriendly: true,
+      city: "Chicago",
+      country: "USA",
+      active: true,
+    },
+
+    {
+      userId: createdUsers[9].id, // Liza - Finance
+      title: "10% of Food and Beverages ",
+      description: "10% off of any specialty drinks at Zocalo Food",
+      category: "Food and Beverage's",
+      estimatedValue: 5.00,
+      isRemoteFriendly: true,
+      city: "Los Angeles",
+      country: "USA",
+      active: true,
+    },
+
+    {
+      userId: createdUsers[10].id, // Liza - Finance
+      title: "Curated Fashion ",
+      description: "I help personal brands, coaches, and entrepreneurs.",
+      category: "Market Goods",
+      estimatedValue: 400,
+      isRemoteFriendly: true,
+      city: "Las Vegas",
+      country: "USA",
+      active: true,
+    },
+
+    {
+      userId: createdUsers[11].id, // Liza - Finance
+      title: "Artisan Crafts ",
+      description: "Join our 1-hour Candle Making Workshop to craft.",
+      category: "Market Goods",
+      estimatedValue: 100,
+      isRemoteFriendly: true,
+      city: "California",
+      country: "USA",
+      active: true,
+    },
+
+    {
+      userId: createdUsers[8].id, // Liza - Finance
+      title: "1 hour Business Consulting ",
+      description: "I provide expert guidance on business strategy. ",
+      category: "Market Goods",
+      estimatedValue: 200,
+      isRemoteFriendly: true,
+      city: "New York",
+      country: "USA",
+      active: true,
+    },
+
+    {
+      userId: createdUsers[8].id, // Liza - Finance
+      title: "Marketing services" ,
+      description: "Helping businesses scale and get more clients.",
+      category: "Market Goods",
+      estimatedValue: 200,
+      isRemoteFriendly: true,
+      city: "Toronto ",
+      country: "USA",
+      active: true,
+    },
+
+    {
+      userId: createdUsers[9].id, // Liza - Finance
+      title: "2-hour high-impact workshop" ,
+      description: "I will help you design a 2-hour high-impact worksh.",
+      category: "Market Goods",
+      estimatedValue: 200,
+      isRemoteFriendly: true,
+      city: "New Orleans ",
       country: "USA",
       active: true,
     },

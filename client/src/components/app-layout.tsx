@@ -89,7 +89,13 @@ function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="border-b border-sidebar-border">
         <Link href="/app" className="flex items-center gap-2 px-2 py-3">
-          <HandshakeIcon className="w-7 h-7 text-primary" />
+          {/* <HandshakeIcon className="w-7 h-7 text-primary" /> */}
+
+          <img
+            src="/logo/pic.png" 
+            alt="BizBarter Logo"
+            className="w-8 h-8 object-contain"
+          />
           <span className="text-lg font-semibold">BizBarter</span>
         </Link>
       </SidebarHeader>

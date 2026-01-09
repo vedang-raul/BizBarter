@@ -1,19 +1,19 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { 
-  ArrowRight, 
-  HandshakeIcon, 
-  Target, 
-  MessageSquare, 
-  Users, 
-  Briefcase, 
-  Lightbulb, 
+import {
+  ArrowRight,
+  HandshakeIcon,
+  Target,
+  MessageSquare,
+  Users,
+  Briefcase,
+  Lightbulb,
   Building2,
   Heart,
   Rocket,
   Shield,
-  Quote
+  Quote,
 } from "lucide-react";
 
 function HeroSection() {
@@ -23,45 +23,61 @@ function HeroSection() {
         <div className="absolute top-20 left-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
         <div className="absolute bottom-20 right-10 w-96 h-96 bg-accent/20 rounded-full blur-3xl" />
       </div>
-      
+
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full text-primary font-medium text-sm mb-8">
             <Rocket className="w-4 h-4" />
             Founders Helping Founders
           </div>
-          
+
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-foreground leading-tight mb-6">
             Trade Skills, Not Cash.{" "}
             <span className="text-primary">Welcome to BizBarter.</span>
           </h1>
-          
+
           <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10">
-            Swap design for legal advice, bookkeeping for marketing, development for photography. 
-            Join a community of local entrepreneurs growing together through exchange.
+            Swap design for legal advice, bookkeeping for marketing, development
+            for photography. Join a community of local entrepreneurs growing
+            together through exchange.
           </p>
-          
+
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/auth">
-              <Button size="lg" className="w-full sm:w-auto text-base px-8" data-testid="button-join-community">
+              <Button
+                size="lg"
+                className="w-full sm:w-auto text-base px-8"
+                data-testid="button-join-community"
+              >
                 Join the Barter Community
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
             <a href="#how-it-works">
-              <Button variant="outline" size="lg" className="w-full sm:w-auto text-base px-8" data-testid="button-how-it-works">
+              <Button
+                variant="outline"
+                size="lg"
+                className="w-full sm:w-auto text-base px-8"
+                data-testid="button-how-it-works"
+              >
                 See How It Works
               </Button>
             </a>
           </div>
-          
+
           <div className="mt-16 flex flex-wrap justify-center gap-8 text-muted-foreground">
             <div className="flex items-center gap-2">
               <Users className="w-5 h-5 text-primary" />
               <span className="text-sm">500+ Active Members</span>
             </div>
             <div className="flex items-center gap-2">
-              <HandshakeIcon className="w-5 h-5 text-accent-foreground" />
+              {/* <HandshakeIcon className="w-5 h-5 text-accent-foreground" /> */}
+              <img
+                src="/logo/bb3.png"
+                alt="BizBarter Logo"
+                className="w-8 h-8 object-contain"
+              />
+
               <span className="text-sm">1,200+ Successful Barters</span>
             </div>
             <div className="flex items-center gap-2">
@@ -81,20 +97,23 @@ function HowItWorksSection() {
       number: 1,
       icon: Target,
       title: "List What You Offer",
-      description: "Share the skills, services, or products you can provide. From web development to legal consulting, photography to marketing strategy."
+      description:
+        "Share the skills, services, or products you can provide. From web development to legal consulting, photography to marketing strategy.",
     },
     {
       number: 2,
       icon: MessageSquare,
       title: "Share What You Need",
-      description: "Tell the community what you're looking for. Whether it's accounting help, brand design, or business coaching."
+      description:
+        "Tell the community what you're looking for. Whether it's accounting help, brand design, or business coaching.",
     },
     {
       number: 3,
       icon: HandshakeIcon,
       title: "Match, Message & Barter",
-      description: "Connect with founders who have what you need. Propose trades, discuss details, and create value together."
-    }
+      description:
+        "Connect with founders who have what you need. Propose trades, discuss details, and create value together.",
+    },
   ];
 
   return (
@@ -105,10 +124,11 @@ function HowItWorksSection() {
             How BizBarter Works
           </h2>
           <p className="text-lg text-muted-foreground">
-            Three simple steps to start trading skills and growing your business without burning cash.
+            Three simple steps to start trading skills and growing your business
+            without burning cash.
           </p>
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
           {steps.map((step) => (
             <div key={step.number} className="text-center">
@@ -139,23 +159,27 @@ function WhoItsForSection() {
     {
       icon: Lightbulb,
       title: "Solo Founders",
-      description: "Bootstrap smarter by exchanging skills with other founders who get it."
+      description:
+        "Bootstrap smarter by exchanging skills with other founders who get it.",
     },
     {
       icon: Briefcase,
       title: "Freelancers",
-      description: "Expand your network and get services you need without dipping into earnings."
+      description:
+        "Expand your network and get services you need without dipping into earnings.",
     },
     {
       icon: Rocket,
       title: "Startup Teams",
-      description: "Stretch your runway by bartering for the expertise your team lacks."
+      description:
+        "Stretch your runway by bartering for the expertise your team lacks.",
     },
     {
       icon: Building2,
       title: "Small Businesses",
-      description: "Build local partnerships and create mutual value in your community."
-    }
+      description:
+        "Build local partnerships and create mutual value in your community.",
+    },
   ];
 
   return (
@@ -166,10 +190,11 @@ function WhoItsForSection() {
             Who BizBarter Is For
           </h2>
           <p className="text-lg text-muted-foreground">
-            Whether you're just starting out or scaling up, there's a place for you in our community.
+            Whether you're just starting out or scaling up, there's a place for
+            you in our community.
           </p>
         </div>
-        
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {personas.map((persona) => (
             <Card key={persona.title} className="hover-elevate">
@@ -197,23 +222,27 @@ function WhyBarterSection() {
     {
       icon: Rocket,
       title: "Save Your Runway",
-      description: "Keep more cash in your business while still getting the help you need to grow."
+      description:
+        "Keep more cash in your business while still getting the help you need to grow.",
     },
     {
       icon: Users,
       title: "Build Real Relationships",
-      description: "Create lasting partnerships with founders who understand your journey."
+      description:
+        "Create lasting partnerships with founders who understand your journey.",
     },
     {
       icon: Heart,
       title: "Create Mutual Value",
-      description: "Both parties win when you exchange skills. It's growth through collaboration."
+      description:
+        "Both parties win when you exchange skills. It's growth through collaboration.",
     },
     {
       icon: Shield,
       title: "Trust & Transparency",
-      description: "Our platform ensures clear communication and fair exchanges every time."
-    }
+      description:
+        "Our platform ensures clear communication and fair exchanges every time.",
+    },
   ];
 
   return (
@@ -225,10 +254,11 @@ function WhyBarterSection() {
               Why Barter Instead of Cash?
             </h2>
             <p className="text-lg text-muted-foreground mb-8">
-              In the early days of your business, cash is king. But skills? Skills are everywhere. 
-              Unlock underused capabilities in your community and grow together.
+              In the early days of your business, cash is king. But skills?
+              Skills are everywhere. Unlock underused capabilities in your
+              community and grow together.
             </p>
-            
+
             <div className="space-y-6">
               {benefits.map((benefit) => (
                 <div key={benefit.title} className="flex gap-4">
@@ -247,14 +277,20 @@ function WhyBarterSection() {
               ))}
             </div>
           </div>
-          
+
           <div className="relative">
             <div className="aspect-square rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
               <div className="text-center p-8">
                 <div className="text-6xl font-bold text-primary mb-2">$0</div>
-                <div className="text-xl text-muted-foreground mb-4">spent on services</div>
-                <div className="text-4xl font-bold text-accent-foreground mb-2">Infinite</div>
-                <div className="text-lg text-muted-foreground">value created</div>
+                <div className="text-xl text-muted-foreground mb-4">
+                  spent on services
+                </div>
+                <div className="text-4xl font-bold text-accent-foreground mb-2">
+                  Infinite
+                </div>
+                <div className="text-lg text-muted-foreground">
+                  value created
+                </div>
               </div>
             </div>
           </div>
@@ -267,23 +303,26 @@ function WhyBarterSection() {
 function TestimonialsSection() {
   const testimonials = [
     {
-      quote: "I traded my marketing expertise for a complete rebrand. Saved $5,000 and made a great connection with a designer I still work with today.",
+      quote:
+        "I traded my marketing expertise for a complete rebrand. Saved $5,000 and made a great connection with a designer I still work with today.",
       name: "Sarah Chen",
       role: "Founder, GrowthLab Marketing",
-      location: "San Francisco, CA"
+      location: "San Francisco, CA",
     },
     {
-      quote: "As a solo developer, I needed legal help for contracts. Found a startup lawyer who needed a website. We both walked away winners.",
+      quote:
+        "As a solo developer, I needed legal help for contracts. Found a startup lawyer who needed a website. We both walked away winners.",
       name: "Marcus Williams",
       role: "Freelance Developer",
-      location: "Austin, TX"
+      location: "Austin, TX",
     },
     {
-      quote: "BizBarter helped us stretch our seed funding further. We bartered for accounting, photography, and even office space. Game changer.",
+      quote:
+        "BizBarter helped us stretch our seed funding further. We bartered for accounting, photography, and even office space. Game changer.",
       name: "Elena Rodriguez",
       role: "Co-founder, EcoStart",
-      location: "Portland, OR"
-    }
+      location: "Portland, OR",
+    },
   ];
 
   return (
@@ -294,13 +333,17 @@ function TestimonialsSection() {
             Founders Helping Founders
           </h2>
           <p className="text-lg text-muted-foreground">
-            Real stories from entrepreneurs who've grown their businesses through bartering.
+            Real stories from entrepreneurs who've grown their businesses
+            through bartering.
           </p>
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {testimonials.map((testimonial) => (
-            <Card key={testimonial.name} className="relative border-l-4 border-l-accent">
+            <Card
+              key={testimonial.name}
+              className="relative border-l-4 border-l-accent"
+            >
               <CardContent className="p-6 sm:p-8">
                 <Quote className="w-8 h-8 text-primary/20 mb-4" />
                 <p className="text-foreground italic mb-6 leading-relaxed">
@@ -309,7 +352,10 @@ function TestimonialsSection() {
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
                     <span className="text-primary font-semibold text-sm">
-                      {testimonial.name.split(' ').map(n => n[0]).join('')}
+                      {testimonial.name
+                        .split(" ")
+                        .map((n) => n[0])
+                        .join("")}
                     </span>
                   </div>
                   <div>
@@ -342,11 +388,16 @@ function CTASection() {
             Ready to Barter Instead of Burn Cash?
           </h2>
           <p className="text-lg text-muted-foreground mb-10">
-            Join hundreds of founders, freelancers, and small business owners who are growing together through exchange. 
-            It's free to join and takes less than 2 minutes to get started.
+            Join hundreds of founders, freelancers, and small business owners
+            who are growing together through exchange. It's free to join and
+            takes less than 2 minutes to get started.
           </p>
           <Link href="/auth">
-            <Button size="lg" className="text-base px-10" data-testid="button-get-started">
+            <Button
+              size="lg"
+              className="text-base px-10"
+              data-testid="button-get-started"
+            >
               Get Started Free
               <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
@@ -364,44 +415,98 @@ function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
           <div className="col-span-2 md:col-span-1">
             <div className="flex items-center gap-2 mb-4">
-              <HandshakeIcon className="w-8 h-8 text-primary" />
+              {/* <HandshakeIcon className="w-8 h-8 text-primary" /> */}
+
+              <img
+                src="/logo/pic.png"
+                alt="BizBarter Logo"
+                className="w-8 h-8 object-contain"
+              />
               <span className="text-xl font-semibold">BizBarter</span>
             </div>
             <p className="text-sm text-background/70">
-              The community marketplace for founders helping founders grow together.
+              The community marketplace for founders helping founders grow
+              together.
             </p>
           </div>
-          
+
           <div>
             <h4 className="font-semibold mb-4">Platform</h4>
             <ul className="space-y-2 text-sm text-background/70">
-              <li><a href="#how-it-works" className="hover:text-background transition-colors">How It Works</a></li>
-              <li><Link href="/auth" className="hover:text-background transition-colors">Sign Up</Link></li>
-              <li><Link href="/auth" className="hover:text-background transition-colors">Log In</Link></li>
+              <li>
+                <a
+                  href="#how-it-works"
+                  className="hover:text-background transition-colors"
+                >
+                  How It Works
+                </a>
+              </li>
+              <li>
+                <Link
+                  href="/auth"
+                  className="hover:text-background transition-colors"
+                >
+                  Sign Up
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/auth"
+                  className="hover:text-background transition-colors"
+                >
+                  Log In
+                </Link>
+              </li>
             </ul>
           </div>
-          
+
           <div>
             <h4 className="font-semibold mb-4">Company</h4>
             <ul className="space-y-2 text-sm text-background/70">
-              <li><a href="#" className="hover:text-background transition-colors">About Us</a></li>
-              <li><a href="#" className="hover:text-background transition-colors">Careers</a></li>
-              <li><a href="#" className="hover:text-background transition-colors">Contact</a></li>
+              <li>
+                <a href="#" className="hover:text-background transition-colors">
+                  About Us
+                </a>
+              </li>
+              <li>
+                <a href="#" className="hover:text-background transition-colors">
+                  Careers
+                </a>
+              </li>
+              <li>
+                <a href="#" className="hover:text-background transition-colors">
+                  Contact
+                </a>
+              </li>
             </ul>
           </div>
-          
+
           <div>
             <h4 className="font-semibold mb-4">Legal</h4>
             <ul className="space-y-2 text-sm text-background/70">
-              <li><a href="#" className="hover:text-background transition-colors">Terms of Service</a></li>
-              <li><a href="#" className="hover:text-background transition-colors">Privacy Policy</a></li>
-              <li><a href="#" className="hover:text-background transition-colors">Cookie Policy</a></li>
+              <li>
+                <a href="#" className="hover:text-background transition-colors">
+                  Terms of Service
+                </a>
+              </li>
+              <li>
+                <a href="#" className="hover:text-background transition-colors">
+                  Privacy Policy
+                </a>
+              </li>
+              <li>
+                <a href="#" className="hover:text-background transition-colors">
+                  Cookie Policy
+                </a>
+              </li>
             </ul>
           </div>
         </div>
-        
+
         <div className="border-t border-background/20 pt-8 text-center text-sm text-background/50">
-          <p>&copy; {new Date().getFullYear()} BizBarter. All rights reserved.</p>
+          <p>
+            &copy; {new Date().getFullYear()} BizBarter. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>
@@ -414,22 +519,39 @@ function PublicHeader() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <Link href="/" className="flex items-center gap-2">
-            <HandshakeIcon className="w-8 h-8 text-primary" />
-            <span className="text-xl font-semibold text-foreground">BizBarter</span>
+            {/* <HandshakeIcon className="w-8 h-8 text-primary" /> */}
+
+            <img
+              src="/logo/pic.png"
+              alt="BizBarter Logo"
+              className="w-8 h-8 object-contain"
+            />
+            <span className="text-xl font-semibold text-foreground">
+              BizBarter
+            </span>
           </Link>
-          
+
           <nav className="hidden md:flex items-center gap-8">
-            <a href="#how-it-works" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <a
+              href="#how-it-works"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
               How It Works
             </a>
-            <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <a
+              href="#"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
               Community
             </a>
-            <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <a
+              href="#"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
               About
             </a>
           </nav>
-          
+
           <div className="flex items-center gap-3">
             <Link href="/auth">
               <Button variant="ghost" size="sm" data-testid="button-login">

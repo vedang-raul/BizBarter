@@ -375,9 +375,9 @@ export default function AuthPage() {
         <div className="mb-8">
           <Link href="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
 
-            <img 
-              src="/logo/pic.png"
-              alt="BizBarter Logo" 
+            <img
+              src="/logo/pic.png" 
+              alt="BizBarter Logo"
               className="w-8 h-8 object-contain"
             />
 
