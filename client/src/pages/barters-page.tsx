@@ -431,6 +431,7 @@ function BarterDetailPage({ id }: { id: string }) {
                           {isInitiator && <span className="text-primary ml-1">(You)</span>}
                         </div>
                         <div className="text-xs text-muted-foreground">{proposal.initiator.role}</div>
+                        <UserRatingDisplay userId={proposal.initiator.id} />
                       </div>
                     </div>
                     
@@ -468,6 +469,7 @@ function BarterDetailPage({ id }: { id: string }) {
                           {isRecipient && <span className="text-primary ml-1">(You)</span>}
                         </div>
                         <div className="text-xs text-muted-foreground">{proposal.recipient.role}</div>
+                        <UserRatingDisplay userId={proposal.recipient.id} />
                       </div>
                     </div>
                     
