@@ -246,7 +246,7 @@ function WhyBarterSection() {
   ];
 
   return (
-    <section className="py-20 sm:py-28 bg-background">
+    <section id="why-barter" className="py-20 sm:py-28 bg-background">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div>
@@ -546,7 +546,7 @@ function PublicHeader() {
               Community
             </Link>
             <a
-              href="#"
+              href="#why-barter"
               className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               About
