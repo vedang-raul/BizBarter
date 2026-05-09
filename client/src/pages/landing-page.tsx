@@ -477,9 +477,23 @@ function Footer() {
                 <a
                   href="mailto:ldysart@bizstarts.com?subject=Inquiry&body=Hello%20there"
                   className="hover:text-background transition-colors"
+                  data-testid="link-contact-email"
                 >
                   Contact
                 </a>
+                <div className="mt-1 flex items-center gap-2 text-xs text-background/60">
+                  <span data-testid="text-contact-email">ldysart@bizstarts.com</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText("ldysart@bizstarts.com");
+                    }}
+                    className="underline hover:text-background transition-colors"
+                    data-testid="button-copy-contact-email"
+                  >
+                    Copy
+                  </button>
+                </div>
               </li>
             </ul>
           </div>
