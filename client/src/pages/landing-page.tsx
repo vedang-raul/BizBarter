@@ -474,7 +474,10 @@ function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-background transition-colors">
+                <a
+                  href="mailto:ldysart@bizstarts.com?subject=Inquiry&body=Hello%20there"
+                  className="hover:text-background transition-colors"
+                >
                   Contact
                 </a>
               </li>
