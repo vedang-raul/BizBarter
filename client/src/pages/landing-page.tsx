@@ -75,7 +75,7 @@ function HeroSection() {
               <img
                 src="/logo/bb3.png"
                 alt="BizBarter Logo"
-                className="w-8 h-8 object-contain"
+                className="w-12 h-12 object-contain"
               />
 
               <span className="text-sm">1,200+ Successful Barters</span>
@@ -418,13 +418,13 @@ function Footer() {
               {/* <HandshakeIcon className="w-8 h-8 text-primary" /> */}
 
               <img
-                src="/logo/pic.png"
+                src="/logo/bb3.png"
                 alt="BizBarter Logo"
                 className="w-8 h-8 object-contain"
               />
               <span className="text-xl font-semibold">BizBarter</span>
             </div>
-            <p className="text-sm text-background/70">
+            <p className="text-sm text-background">
               The community marketplace for founders helping founders grow
               together.
             </p>
@@ -522,9 +522,9 @@ function PublicHeader() {
             {/* <HandshakeIcon className="w-8 h-8 text-primary" /> */}
 
             <img
-              src="/logo/pic.png"
+              src="/logo/bb3.png"
               alt="BizBarter Logo"
-              className="w-8 h-8 object-contain"
+              className="w-14 h-14 object-contain"
             />
             <span className="text-xl font-semibold text-foreground">
               BizBarter

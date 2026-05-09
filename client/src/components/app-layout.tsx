@@ -92,9 +92,9 @@ function AppSidebar() {
           {/* <HandshakeIcon className="w-7 h-7 text-primary" /> */}
 
           <img
-            src="/logo/pic.png" 
+            src="/logo/bb3.png" 
             alt="BizBarter Logo"
-            className="w-8 h-8 object-contain"
+            className="w-10 h-10 object-contain"
           />
           <span className="text-lg font-semibold">BizBarter</span>
         </Link>

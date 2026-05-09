@@ -202,12 +202,15 @@ function ProposeBarterDialog({
               <label className="text-sm font-medium mb-2 block">
                 What I'll offer in exchange:
               </label>
-              <Select value={selectedMyOffer} onValueChange={setSelectedMyOffer}>
+              <Select
+                value={selectedMyOffer || "none"}
+                onValueChange={(v) => setSelectedMyOffer(v === "none" ? "" : v)}
+              >
                 <SelectTrigger data-testid="select-my-offer">
                   <SelectValue placeholder="Select one of your offers" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">None</SelectItem>
+                  <SelectItem value="none">None</SelectItem>
                   {activeOffers.map((offer) => (
                     <SelectItem key={offer.id} value={offer.id.toString()}>
                       {offer.title}
@@ -223,12 +226,15 @@ function ProposeBarterDialog({
               <label className="text-sm font-medium mb-2 block">
                 What I need in return:
               </label>
-              <Select value={selectedMyRequest} onValueChange={setSelectedMyRequest}>
+              <Select
+                value={selectedMyRequest || "none"}
+                onValueChange={(v) => setSelectedMyRequest(v === "none" ? "" : v)}
+              >
                 <SelectTrigger data-testid="select-my-request">
                   <SelectValue placeholder="Select one of your requests" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">None</SelectItem>
+                  <SelectItem value="none">None</SelectItem>
                   {activeRequests.map((request) => (
                     <SelectItem key={request.id} value={request.id.toString()}>
                       {request.title}
