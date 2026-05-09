@@ -538,12 +538,13 @@ function PublicHeader() {
             >
               How It Works
             </a>
-            <a
-              href="#"
+            <Link
+              href="/app/community"
               className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              data-testid="link-community"
             >
               Community
-            </a>
+            </Link>
             <a
               href="#"
               className="text-sm text-muted-foreground hover:text-foreground transition-colors"
