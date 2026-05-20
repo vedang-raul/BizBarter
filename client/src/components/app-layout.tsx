@@ -70,6 +70,11 @@ const navItems = [
     url: "/app/matches", 
     icon: Sparkles,
   },
+  { 
+    title: "Profile Settings", 
+    url: "/app/profile", 
+    icon: Settings,
+  },
 ];
 
 function AppSidebar() {
