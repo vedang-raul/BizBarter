@@ -37,6 +37,46 @@ export async function registerRoutes(
     next();
   };
 
+  // ===== USER PROFILE =====
+
+  const updateProfileSchema = z.object({
+    name: z.string().min(2).optional(),
+    email: z.string().email().optional(),
+    companyName: z.string().optional().nullable(),
+    role: z.string().optional().nullable(),
+    about: z.string().optional().nullable(),
+    skills: z.string().optional().nullable(),
+    city: z.string().optional().nullable(),
+    country: z.string().optional().nullable(),
+    website: z.string().optional().nullable(),
+    linkedin: z.string().optional().nullable(),
+  });
+
+  app.patch("/api/user", requireAuth, async (req, res) => {
+    try {
+      const parsed = updateProfileSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: fromZodError(parsed.error).message });
+      }
+
+      if (parsed.data.email) {
+        const existing = await storage.getUserByEmail(parsed.data.email);
+        if (existing && existing.id !== req.user!.id) {
+          return res.status(400).json({ message: "Email is already in use" });
+        }
+      }
+
+      const updated = await storage.updateUser(req.user!.id, parsed.data);
+      if (!updated) return res.status(404).send("User not found");
+
+      const { password, ...safe } = updated;
+      res.json(safe);
+    } catch (error) {
+      console.error("Failed to update profile:", error);
+      res.status(500).send("Failed to update profile");
+    }
+  });
+
   // ===== WEBSOCKET TOKEN =====
   
   // Get a short-lived token for WebSocket authentication
