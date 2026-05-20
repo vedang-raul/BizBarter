@@ -73,7 +73,7 @@ const navItems = [
 ];
 
 function AppSidebar() {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const { user, logoutMutation } = useAuth();
 
   const getInitials = (name: string) => {
@@ -199,11 +199,13 @@ function AppSidebar() {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/app/profile" className="cursor-pointer">
-                    <Settings className="mr-2 h-4 w-4" />
-                    Profile Settings
-                  </Link>
+                <DropdownMenuItem
+                  className="cursor-pointer"
+                  onSelect={() => setLocation("/app/profile")}
+                  data-testid="menu-profile-settings"
+                >
+                  <Settings className="mr-2 h-4 w-4" />
+                  Profile Settings
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
