@@ -77,6 +77,33 @@ export async function registerRoutes(
     }
   });
 
+  app.patch("/api/user/password", requireAuth, async (req, res) => {
+    try {
+      const schema = z.object({
+        currentPassword: z.string().min(1, "Current password is required"),
+        newPassword: z.string().min(6, "New password must be at least 6 characters"),
+      });
+      const parsed = schema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: fromZodError(parsed.error).message });
+      }
+
+      const { hashPassword, comparePasswords } = await import("./auth");
+      const user = await storage.getUser(req.user!.id);
+      if (!user) return res.status(404).send("User not found");
+
+      const ok = await comparePasswords(parsed.data.currentPassword, user.password);
+      if (!ok) return res.status(400).json({ message: "Current password is incorrect" });
+
+      const newHash = await hashPassword(parsed.data.newPassword);
+      await storage.updateUser(user.id, { password: newHash });
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Failed to change password:", error);
+      res.status(500).send("Failed to change password");
+    }
+  });
+
   // ===== WEBSOCKET TOKEN =====
   
   // Get a short-lived token for WebSocket authentication
