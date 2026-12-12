@@ -30,7 +30,7 @@ setInterval(() => {
 // Generate a secure token for WebSocket authentication
 // This is called from an authenticated REST endpoint
 export function generateWebSocketToken(userId: number): string {
-  const secret = process.env.SESSION_SECRET || "fallback-secret";
+  const secret = process.env.SESSION_SECRET!;
   const random = randomBytes(32).toString("hex");
   const timestamp = Date.now().toString();
   const data = `${userId}:${random}:${timestamp}`;
@@ -58,7 +58,7 @@ function verifyWebSocketToken(token: string): number | null {
   }
   
   // Verify HMAC signature
-  const secret = process.env.SESSION_SECRET || "fallback-secret";
+  const secret = process.env.SESSION_SECRET!;
   const parts = token.split(":");
   if (parts.length !== 4) return null;
   

@@ -29,6 +29,8 @@ import { Loader2, User as UserIcon } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { UserRatingDisplay } from "@/components/review-dialog";
+import { LocationPicker } from "@/components/location-picker";
+import { isValidCountry, isValidCity } from "@/lib/countries";
 
 const passwordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
@@ -48,8 +50,14 @@ const profileSchema = z.object({
   role: z.string().optional(),
   about: z.string().optional(),
   skills: z.string().optional(),
-  city: z.string().optional(),
-  country: z.string().optional(),
+  city: z.string().optional().refine(
+    (v) => !v || isValidCity(v),
+    "City name should only contain letters, spaces, hyphens, or apostrophes"
+  ),
+  country: z.string().optional().refine(
+    (v) => !v || isValidCountry(v),
+    "Please select a valid country"
+  ),
   website: z.string().optional(),
   linkedin: z.string().optional(),
 });
@@ -277,35 +285,12 @@ export default function ProfilePage() {
                   )}
                 />
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="city"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>City</FormLabel>
-                        <FormControl>
-                          <Input placeholder="San Francisco" {...field} data-testid="input-profile-city" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={form.control}
-                    name="country"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Country</FormLabel>
-                        <FormControl>
-                          <Input placeholder="USA" {...field} data-testid="input-profile-country" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                <LocationPicker
+                  country={form.watch("country")}
+                  city={form.watch("city")}
+                  onCountryChange={(v) => form.setValue("country", v, { shouldValidate: true })}
+                  onCityChange={(v) => form.setValue("city", v, { shouldValidate: true })}
+                />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <FormField

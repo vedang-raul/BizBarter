@@ -38,6 +38,7 @@ import {
   PlusCircle,
   Sparkles,
 } from "lucide-react";
+import { NotificationBell } from "@/components/notification-bell";
 
 const navItems = [
   { 
@@ -242,6 +243,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="flex flex-col flex-1 w-full">
           <header className="sticky top-0 z-40 flex items-center gap-4 h-14 px-4 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
             <SidebarTrigger data-testid="button-sidebar-toggle" />
+            <div className="ml-auto flex items-center gap-2">
+              <NotificationBell />
+            </div>
           </header>
           <main className="flex-1 overflow-auto">
             {children}

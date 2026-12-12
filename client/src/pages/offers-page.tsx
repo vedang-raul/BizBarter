@@ -59,6 +59,8 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Offer } from "@shared/schema";
 import { CATEGORIES } from "@shared/schema";
+import { LocationPicker } from "@/components/location-picker";
+import { isValidCountry, isValidCity } from "@/lib/countries";
 
 const offerSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
@@ -66,8 +68,14 @@ const offerSchema = z.object({
   category: z.string().min(1, "Please select a category"),
   estimatedValue: z.string().optional(),
   isRemoteFriendly: z.boolean().default(true),
-  city: z.string().optional(),
-  country: z.string().optional(),
+  city: z.string().optional().refine(
+    (v) => !v || isValidCity(v),
+    "City name should only contain letters, spaces, hyphens, or apostrophes"
+  ),
+  country: z.string().optional().refine(
+    (v) => !v || isValidCountry(v),
+    "Please select a valid country"
+  ),
 });
 
 type OfferFormData = z.infer<typeof offerSchema>;
@@ -226,35 +234,12 @@ function OfferForm({
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="city"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>City</FormLabel>
-                <FormControl>
-                  <Input placeholder="San Francisco" {...field} data-testid="input-offer-city" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="country"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Country</FormLabel>
-                <FormControl>
-                  <Input placeholder="USA" {...field} data-testid="input-offer-country" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
+        <LocationPicker
+          country={form.watch("country")}
+          city={form.watch("city")}
+          onCountryChange={(v) => form.setValue("country", v, { shouldValidate: true })}
+          onCityChange={(v) => form.setValue("city", v, { shouldValidate: true })}
+        />
 
         <FormField
           control={form.control}
@@ -363,7 +348,7 @@ function OfferCard({ offer, onEdit }: { offer: Offer; onEdit: (offer: Offer) => 
           {offer.estimatedValue && (
             <span className="flex items-center gap-1">
               <DollarSign className="h-3 w-3" />
-              ${offer.estimatedValue}
+              {offer.estimatedValue}
             </span>
           )}
           {offer.isRemoteFriendly && (

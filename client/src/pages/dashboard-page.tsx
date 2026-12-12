@@ -16,6 +16,7 @@ import {
   TrendingUp,
   Clock,
   Sparkles,
+  LogOut,
 } from "lucide-react";
 import type { Offer, Request, BarterProposal } from "@shared/schema";
 
@@ -153,7 +154,7 @@ function LoadingSkeleton() {
 }
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, logoutMutation } = useAuth();
 
   const { data: offers = [], isLoading: offersLoading } = useQuery<Offer[]>({
     queryKey: ["/api/offers"],
@@ -174,9 +175,10 @@ export default function DashboardPage() {
 
   const { data: matchSummary } = useQuery<MatchSummary>({
     queryKey: ["/api/matches/summary"],
+    staleTime: 5 * 60 * 1000,
   });
 
-  const isLoading = offersLoading || requestsLoading || proposalsLoading;
+  const isLoading = offersLoading || requestsLoading;
 
   const activeOffers = offers.filter(o => o.active);
   const activeRequests = requests.filter(r => r.active);
@@ -188,13 +190,25 @@ export default function DashboardPage() {
   return (
     <AppLayout>
       <div className="p-6 max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-2xl sm:text-3xl font-semibold text-foreground">
-            Welcome back, {user?.name?.split(' ')[0]}!
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Here's what's happening in your barter community
-          </p>
+        <div className="mb-8 flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-semibold text-foreground">
+              Welcome back, {user?.name?.split(' ')[0]}!
+            </h1>
+            <p className="text-muted-foreground mt-1">
+              Here's what's happening in your barter community
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => logoutMutation.mutate()}
+            disabled={logoutMutation.isPending}
+            className="shrink-0"
+          >
+            <LogOut className="mr-2 h-4 w-4" />
+            Sign out
+          </Button>
         </div>
 
         {isLoading ? (
@@ -249,7 +263,11 @@ export default function DashboardPage() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    {recentProposals.length === 0 ? (
+                    {proposalsLoading ? (
+                      <div className="space-y-3">
+                        {[1,2,3].map(i => <Skeleton key={i} className="h-16 w-full rounded-lg" />)}
+                      </div>
+                    ) : recentProposals.length === 0 ? (
                       <div className="text-center py-8">
                         <MessageSquare className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
                         <h3 className="font-medium text-foreground mb-1">No barter proposals yet</h3>

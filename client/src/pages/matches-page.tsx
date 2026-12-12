@@ -1,13 +1,36 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { AppLayout } from "@/components/app-layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Loader2, Sparkles, ArrowRight, MapPin, RefreshCcw, Users, Target, Zap, Link as LinkIcon } from "lucide-react";
-import { Link } from "wouter";
+import { Textarea } from "@/components/ui/textarea";
+import { Separator } from "@/components/ui/separator";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
+  Loader2, Sparkles, ArrowRight, MapPin, RefreshCcw,
+  Users, Target, Zap, HandshakeIcon, Package, Star,
+} from "lucide-react";
+import { Link, useLocation } from "wouter";
 import { UserRatingDisplay } from "@/components/review-dialog";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import type { Offer, Request } from "@shared/schema";
 
 interface BarterMatch {
   type: "offer-to-request" | "request-to-offer" | "mutual";
@@ -40,38 +63,36 @@ interface MatchSummary {
   topCategories: string[];
 }
 
+interface UserProfile {
+  id: number;
+  name: string;
+  role: string | null;
+  city: string | null;
+  country: string | null;
+  offers: Offer[];
+  requests: Request[];
+  rating: { averageRating: number; totalReviews: number };
+}
+
 function getInitials(name: string) {
-  return name
-    .split(' ')
-    .map(n => n[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
+  return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 }
 
 function getMatchTypeColor(type: BarterMatch["type"]) {
   switch (type) {
-    case "mutual":
-      return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100";
-    case "offer-to-request":
-      return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100";
-    case "request-to-offer":
-      return "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-100";
-    default:
-      return "";
+    case "mutual": return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100";
+    case "offer-to-request": return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100";
+    case "request-to-offer": return "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-100";
+    default: return "";
   }
 }
 
 function getMatchTypeLabel(type: BarterMatch["type"]) {
   switch (type) {
-    case "mutual":
-      return "Mutual Match";
-    case "offer-to-request":
-      return "Your Offer Matches";
-    case "request-to-offer":
-      return "Your Request Matches";
-    default:
-      return "";
+    case "mutual": return "Mutual Match";
+    case "offer-to-request": return "Your Offer Matches";
+    case "request-to-offer": return "Your Request Matches";
+    default: return "";
   }
 }
 
@@ -81,9 +102,271 @@ function getMatchScoreColor(score: number) {
   return "text-gray-600 dark:text-gray-400";
 }
 
-function MatchCard({ match }: { match: BarterMatch }) {
+// ── Propose Barter Dialog ──────────────────────────────────────────────────────
+
+function ProposeBarterDialog({
+  match,
+  open,
+  onClose,
+}: {
+  match: BarterMatch | null;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
+  const [message, setMessage] = useState("");
+
+  const proposeMutation = useMutation({
+    mutationFn: async () => {
+      const payload = {
+        initiatorId: user!.id,
+        recipientId: match!.user.id,
+        initiatorOfferId: match!.myItem.type === "offer" ? match!.myItem.id : null,
+        initiatorRequestId: match!.myItem.type === "request" ? match!.myItem.id : null,
+        recipientOfferId: match!.theirItem.type === "offer" ? match!.theirItem.id : null,
+        recipientRequestId: match!.theirItem.type === "request" ? match!.theirItem.id : null,
+        message: message.trim() || null,
+        status: "PENDING",
+      };
+      const res = await apiRequest("POST", "/api/barter-proposals", payload);
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/barter-proposals"] });
+      toast({ title: "Barter proposal sent!" });
+      setMessage("");
+      onClose();
+      setLocation(`/app/barters/${data.id}`);
+    },
+    onError: (error: Error) => {
+      toast({ title: "Failed to send proposal", description: error.message, variant: "destructive" });
+    },
+  });
+
+  if (!match) return null;
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => { if (!o) { setMessage(""); onClose(); } }}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Propose a Barter</DialogTitle>
+          <DialogDescription>
+            Send a trade proposal to {match.user.name}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-5">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="p-3 bg-muted/50 rounded-lg">
+              <p className="text-xs text-muted-foreground mb-1">
+                Your {match.myItem.type}
+              </p>
+              <p className="font-medium text-sm">{match.myItem.title}</p>
+              <Badge variant="outline" className="mt-2 text-xs">{match.myItem.category}</Badge>
+            </div>
+            <div className="p-3 bg-muted/50 rounded-lg">
+              <p className="text-xs text-muted-foreground mb-1">
+                Their {match.theirItem.type}
+              </p>
+              <p className="font-medium text-sm">{match.theirItem.title}</p>
+              <Badge variant="outline" className="mt-2 text-xs">{match.theirItem.category}</Badge>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Message (optional)</label>
+            <Textarea
+              placeholder={`Introduce yourself and explain why this is a good trade for ${match.user.name}...`}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              className="min-h-[90px] resize-none"
+            />
+          </div>
+
+          <div className="flex gap-2 pt-1">
+            <Button variant="outline" className="flex-1" onClick={() => { setMessage(""); onClose(); }}>
+              Cancel
+            </Button>
+            <Button
+              className="flex-1"
+              onClick={() => proposeMutation.mutate()}
+              disabled={proposeMutation.isPending}
+            >
+              {proposeMutation.isPending ? (
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              ) : (
+                <HandshakeIcon className="h-4 w-4 mr-2" />
+              )}
+              Send Proposal
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ── View Profile Sheet ─────────────────────────────────────────────────────────
+
+function ViewProfileSheet({
+  match,
+  open,
+  onClose,
+  onPropose,
+}: {
+  match: BarterMatch | null;
+  open: boolean;
+  onClose: () => void;
+  onPropose: () => void;
+}) {
+  const { data: profile, isLoading } = useQuery<UserProfile>({
+    queryKey: [`/api/users/${match?.user.id}/profile`],
+    enabled: open && !!match,
+  });
+
+  if (!match) return null;
+
   const location = [match.user.city, match.user.country].filter(Boolean).join(", ");
-  
+
+  return (
+    <Sheet open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <SheetContent className="w-full sm:max-w-md overflow-y-auto">
+        <SheetHeader className="pb-4">
+          <SheetTitle>Member Profile</SheetTitle>
+          <SheetDescription>
+            View {match.user.name}'s details and listings
+          </SheetDescription>
+        </SheetHeader>
+
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {/* Identity */}
+            <div className="flex items-center gap-4">
+              <Avatar className="h-14 w-14">
+                <AvatarFallback className="bg-primary/10 text-primary text-lg">
+                  {getInitials(match.user.name)}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <h3 className="text-lg font-semibold">{match.user.name}</h3>
+                {match.user.role && (
+                  <p className="text-sm text-muted-foreground">{match.user.role}</p>
+                )}
+                {location && (
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                    <MapPin className="h-3 w-3" />
+                    <span>{location}</span>
+                  </div>
+                )}
+                <div className="mt-1">
+                  <UserRatingDisplay userId={match.user.id} />
+                </div>
+              </div>
+            </div>
+
+            {profile && (
+              <>
+                {/* Rating summary */}
+                {profile.rating.totalReviews > 0 && (
+                  <div className="flex items-center gap-2 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
+                    <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
+                    <span className="text-sm font-medium">
+                      {profile.rating.averageRating.toFixed(1)} / 5
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      ({profile.rating.totalReviews} review{profile.rating.totalReviews !== 1 ? "s" : ""})
+                    </span>
+                  </div>
+                )}
+
+                <Separator />
+
+                {/* Offers */}
+                <div>
+                  <h4 className="text-sm font-semibold flex items-center gap-2 mb-3">
+                    <Package className="h-4 w-4 text-primary" />
+                    Active Offers ({profile.offers.length})
+                  </h4>
+                  {profile.offers.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">No active offers</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {profile.offers.map((offer) => (
+                        <div key={offer.id} className="p-3 bg-muted/50 rounded-lg">
+                          <p className="text-sm font-medium">{offer.title}</p>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge variant="secondary" className="text-xs">{offer.category}</Badge>
+                            {offer.estimatedValue && (
+                              <span className="text-xs text-muted-foreground">
+                                ~${offer.estimatedValue}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <Separator />
+
+                {/* Requests */}
+                <div>
+                  <h4 className="text-sm font-semibold flex items-center gap-2 mb-3">
+                    <Target className="h-4 w-4 text-primary" />
+                    Active Requests ({profile.requests.length})
+                  </h4>
+                  {profile.requests.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">No active requests</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {profile.requests.map((req) => (
+                        <div key={req.id} className="p-3 bg-muted/50 rounded-lg">
+                          <p className="text-sm font-medium">{req.title}</p>
+                          <Badge variant="secondary" className="mt-1 text-xs">{req.category}</Badge>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            <Separator />
+
+            <Button
+              className="w-full"
+              onClick={() => { onClose(); onPropose(); }}
+            >
+              <HandshakeIcon className="h-4 w-4 mr-2" />
+              Propose Barter with {match.user.name}
+            </Button>
+          </div>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+// ── Match Card ─────────────────────────────────────────────────────────────────
+
+function MatchCard({
+  match,
+  onViewProfile,
+  onPropose,
+}: {
+  match: BarterMatch;
+  onViewProfile: (m: BarterMatch) => void;
+  onPropose: (m: BarterMatch) => void;
+}) {
+  const location = [match.user.city, match.user.country].filter(Boolean).join(", ");
+
   return (
     <Card className="hover-elevate transition-all">
       <CardHeader className="pb-2">
@@ -121,7 +404,7 @@ function MatchCard({ match }: { match: BarterMatch }) {
           )}
           <UserRatingDisplay userId={match.user.id} />
         </div>
-        
+
         <div className="flex items-center gap-2 p-3 rounded-lg bg-muted/50">
           <div className="flex-1 text-center">
             <p className="text-xs text-muted-foreground mb-1">Your {match.myItem.type}</p>
@@ -135,7 +418,7 @@ function MatchCard({ match }: { match: BarterMatch }) {
             <Badge variant="outline" className="mt-1 text-xs">{match.theirItem.category}</Badge>
           </div>
         </div>
-        
+
         {match.reasons.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {match.reasons.map((reason, i) => (
@@ -145,29 +428,25 @@ function MatchCard({ match }: { match: BarterMatch }) {
             ))}
           </div>
         )}
-        
+
         <div className="flex gap-2">
-          <Button 
-            variant="outline" 
-            size="sm" 
-            className="flex-1" 
-            asChild
+          <Button
+            variant="outline"
+            size="sm"
+            className="flex-1"
+            onClick={() => onViewProfile(match)}
             data-testid={`button-view-profile-${match.user.id}`}
           >
-            <Link href={`/community?user=${match.user.id}`}>
-              View Profile
-            </Link>
+            View Profile
           </Button>
-          <Button 
-            size="sm" 
-            className="flex-1" 
-            asChild
+          <Button
+            size="sm"
+            className="flex-1"
+            onClick={() => onPropose(match)}
             data-testid={`button-propose-barter-${match.user.id}`}
           >
-            <Link href={`/barters?propose=${match.theirItem.type}-${match.theirItem.id}`}>
-              <LinkIcon className="h-3 w-3 mr-1" />
-              Propose Barter
-            </Link>
+            <HandshakeIcon className="h-3 w-3 mr-1" />
+            Propose Barter
           </Button>
         </div>
       </CardContent>
@@ -175,13 +454,16 @@ function MatchCard({ match }: { match: BarterMatch }) {
   );
 }
 
+// ── Page ───────────────────────────────────────────────────────────────────────
+
 export default function MatchesPage() {
-  const { user } = useAuth();
-  
+  const [proposeMatch, setProposeMatch] = useState<BarterMatch | null>(null);
+  const [profileMatch, setProfileMatch] = useState<BarterMatch | null>(null);
+
   const { data: matches, isLoading, refetch, isRefetching } = useQuery<BarterMatch[]>({
     queryKey: ["/api/matches"],
   });
-  
+
   const { data: summary } = useQuery<MatchSummary>({
     queryKey: ["/api/matches/summary"],
   });
@@ -199,8 +481,8 @@ export default function MatchesPage() {
               Discover compatible opportunities based on your offers and requests
             </p>
           </div>
-          <Button 
-            variant="outline" 
+          <Button
+            variant="outline"
             onClick={() => refetch()}
             disabled={isRefetching}
             data-testid="button-refresh-matches"
@@ -213,7 +495,7 @@ export default function MatchesPage() {
             Refresh
           </Button>
         </div>
-        
+
         {summary && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
             <Card>
@@ -229,7 +511,7 @@ export default function MatchesPage() {
                 </div>
               </CardContent>
             </Card>
-            
+
             <Card>
               <CardContent className="pt-6">
                 <div className="flex items-center gap-3">
@@ -243,7 +525,7 @@ export default function MatchesPage() {
                 </div>
               </CardContent>
             </Card>
-            
+
             <Card>
               <CardContent className="pt-6">
                 <div className="flex items-center gap-3">
@@ -265,7 +547,7 @@ export default function MatchesPage() {
             </Card>
           </div>
         )}
-        
+
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -280,22 +562,42 @@ export default function MatchesPage() {
               </p>
               <div className="flex flex-wrap justify-center gap-2">
                 <Button asChild data-testid="button-create-offer">
-                  <Link href="/my-offers">Create an Offer</Link>
+                  <Link href="/app/offers/new">Create an Offer</Link>
                 </Button>
                 <Button variant="outline" asChild data-testid="button-create-request">
-                  <Link href="/my-requests">Create a Request</Link>
+                  <Link href="/app/requests/new">Create a Request</Link>
                 </Button>
               </div>
             </CardContent>
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {matches.map((match, index) => (
-              <MatchCard key={`${match.user.id}-${match.myItem.id}-${match.theirItem.id}`} match={match} />
+            {matches.map((match) => (
+              <MatchCard
+                key={`${match.user.id}-${match.myItem.id}-${match.theirItem.id}`}
+                match={match}
+                onViewProfile={setProfileMatch}
+                onPropose={setProposeMatch}
+              />
             ))}
           </div>
         )}
       </div>
+
+      <ProposeBarterDialog
+        match={proposeMatch}
+        open={!!proposeMatch}
+        onClose={() => setProposeMatch(null)}
+      />
+
+      <ViewProfileSheet
+        match={profileMatch}
+        open={!!profileMatch}
+        onClose={() => setProfileMatch(null)}
+        onPropose={() => {
+          if (profileMatch) setProposeMatch(profileMatch);
+        }}
+      />
     </AppLayout>
   );
 }

@@ -14,6 +14,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { HandshakeIcon, Loader2, ArrowRight, Users, Rocket, Heart } from "lucide-react";
 import { Link } from "wouter";
+import { LocationPicker } from "@/components/location-picker";
+import { isValidCountry, isValidCity } from "@/lib/countries";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -29,8 +31,14 @@ const registerSchema = z.object({
   role: z.string().default("Founder"),
   about: z.string().optional(),
   skills: z.string().optional(),
-  city: z.string().optional(),
-  country: z.string().optional(),
+  city: z.string().optional().refine(
+    (v) => !v || isValidCity(v),
+    "City name should only contain letters, spaces, hyphens, or apostrophes"
+  ),
+  country: z.string().optional().refine(
+    (v) => !v || isValidCountry(v),
+    "Please select a valid country"
+  ),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
@@ -261,44 +269,13 @@ function RegisterForm() {
           />
         </div>
         
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="city"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>City</FormLabel>
-                <FormControl>
-                  <Input 
-                    placeholder="San Francisco" 
-                    {...field}
-                    data-testid="input-register-city"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          
-          <FormField
-            control={form.control}
-            name="country"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Country</FormLabel>
-                <FormControl>
-                  <Input 
-                    placeholder="USA" 
-                    {...field}
-                    data-testid="input-register-country"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-        
+        <LocationPicker
+          country={form.watch("country")}
+          city={form.watch("city")}
+          onCountryChange={(v) => form.setValue("country", v, { shouldValidate: true })}
+          onCityChange={(v) => form.setValue("city", v, { shouldValidate: true })}
+        />
+
         <FormField
           control={form.control}
           name="skills"

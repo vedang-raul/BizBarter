@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BizBarter Release Notes</title>
+  <meta name="claude:search" content="BizBarter release notes changelog version history. Lists all feature releases and bug fixes for the BizBarter barter marketplace app, organized by version number with dates. Styled document suitable for sharing as a PDF." />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brand: #4f46e5;
+      --brand-light: #eef2ff;
+      --brand-mid: #c7d2fe;
+      --green: #16a34a;
+      --green-light: #dcfce7;
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+    }
+
+    html { font-size: 15px; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--slate-100);
+      color: var(--slate-800);
+      min-height: 100vh;
+      padding: 2.5rem 1rem;
+    }
+
+    .page {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 32px rgba(0,0,0,.08);
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, var(--brand) 0%, #6366f1 100%);
+      padding: 2.5rem 2.5rem 2rem;
+      color: #fff;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: 1rem;
+    }
+    .logo {
+      width: 42px; height: 42px;
+      background: rgba(255,255,255,.2);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+    .header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -.02em;
+    }
+    .header-meta {
+      display: flex;
+      gap: 1.5rem;
+      font-size: .8rem;
+      opacity: .85;
+      flex-wrap: wrap;
+    }
+    .header-meta span { display: flex; align-items: center; gap: .3rem; }
+
+    /* ── TOC ── */
+    .toc {
+      background: var(--slate-50);
+      border-bottom: 1px solid var(--slate-200);
+      padding: 1.25rem 2.5rem;
+    }
+    .toc-title {
+      font-size: .7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--slate-500);
+      margin-bottom: .6rem;
+    }
+    .toc-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+    }
+    .toc-item {
+      font-size: .8rem;
+      font-weight: 500;
+      padding: .25rem .65rem;
+      border-radius: 999px;
+      border: 1px solid var(--slate-200);
+      color: var(--slate-600);
+      text-decoration: none;
+      transition: background .15s;
+      cursor: pointer;
+    }
+    .toc-item:hover { background: var(--brand-light); border-color: var(--brand-mid); color: var(--brand); }
+
+    /* ── Body ── */
+    .body { padding: 2rem 2.5rem 3rem; }
+
+    /* ── Release block ── */
+    .release { margin-bottom: 2.5rem; }
+    .release:last-child { margin-bottom: 0; }
+
+    .release-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--slate-200);
+    }
+    .release-left { display: flex; align-items: center; gap: .75rem; }
+    .version-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .9rem;
+      font-weight: 600;
+      padding: .3rem .75rem;
+      border-radius: 8px;
+      background: var(--brand-light);
+      color: var(--brand);
+      white-space: nowrap;
+    }
+    .version-badge.major { background: #fdf2f8; color: #9d174d; }
+    .version-badge.minor { background: var(--brand-light); color: var(--brand); }
+    .version-badge.patch { background: var(--green-light); color: var(--green); }
+
+    .release-title { font-size: 1rem; font-weight: 600; color: var(--slate-800); }
+    .release-title small { display: block; font-size: .75rem; font-weight: 400; color: var(--slate-500); margin-top: .1rem; }
+
+    .release-date {
+      font-size: .78rem;
+      color: var(--slate-500);
+      white-space: nowrap;
+      padding-top: .15rem;
+    }
+
+    /* ── Change groups ── */
+    .change-group { margin-bottom: 1.25rem; }
+    .change-group:last-child { margin-bottom: 0; }
+
+    .group-label {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      font-size: .7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      padding: .2rem .6rem;
+      border-radius: 999px;
+      margin-bottom: .6rem;
+    }
+    .group-label.feat  { background: var(--brand-light); color: var(--brand); }
+    .group-label.fix   { background: var(--green-light); color: var(--green); }
+    .group-label.api   { background: #fef3c7; color: #92400e; }
+    .group-label.db    { background: #fce7f3; color: #9d174d; }
+    .group-label.ui    { background: #ede9fe; color: #5b21b6; }
+
+    .change-list { list-style: none; }
+    .change-list li {
+      display: flex;
+      gap: .6rem;
+      font-size: .875rem;
+      color: var(--slate-700);
+      line-height: 1.55;
+      padding: .3rem 0;
+      border-bottom: 1px solid var(--slate-100);
+    }
+    .change-list li:last-child { border-bottom: none; }
+    .change-list li::before {
+      content: '→';
+      color: var(--slate-300);
+      flex-shrink: 0;
+      margin-top: .05rem;
+    }
+
+    /* ── Divider ── */
+    .release-divider {
+      height: 1px;
+      background: linear-gradient(to right, var(--slate-200), transparent);
+      margin: 2rem 0;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      border-top: 1px solid var(--slate-200);
+      padding: 1.25rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      background: var(--slate-50);
+    }
+    .footer-scheme {
+      font-size: .75rem;
+      color: var(--slate-500);
+    }
+    .footer-scheme strong { color: var(--slate-700); }
+    .scheme-badges { display: flex; gap: .4rem; margin-top: .4rem; flex-wrap: wrap; }
+    .scheme-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem;
+      padding: .15rem .5rem;
+      border-radius: 4px;
+    }
+    .footer-generated { font-size: .72rem; color: var(--slate-400); }
+
+    @media (max-width: 540px) {
+      .header, .toc, .body, .footer { padding-left: 1.25rem; padding-right: 1.25rem; }
+      .header h1 { font-size: 1.3rem; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .page { box-shadow: none; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="header-top">
+        <div class="logo">⇄</div>
+        <h1>BizBarter</h1>
+      </div>
+      <div class="header-meta">
+        <span>📋 Release Notes</span>
+        <span>🗓 Updated: 12 Dec 2026</span>
+        <span>🏷 Latest: v0.3.0</span>
+      </div>
+    </div>
+
+    <!-- Table of Contents -->
+    <div class="toc">
+      <div class="toc-title">Jump to version</div>
+      <div class="toc-list">
+        <a class="toc-item" href="#v0-3-0">v0.3.0</a>
+        <a class="toc-item" href="#v0-2-0">v0.2.0</a>
+        <a class="toc-item" href="#v0-1-0">v0.1.0</a>
+        <a class="toc-item" href="#v0-0-1">v0.0.1</a>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="body">
+
+      <!-- v0.3.0 -->
+      <div class="release" id="v0-3-0">
+        <div class="release-header">
+          <div class="release-left">
+            <span class="version-badge minor">v0.3.0</span>
+            <div class="release-title">
+              Matches Page — Propose &amp; Profile
+              <small>Feature release</small>
+            </div>
+          </div>
+          <div class="release-date">12 Dec 2026</div>
+        </div>
+
+        <div class="change-group">
+          <div class="group-label feat">✦ Feature</div>
+          <ul class="change-list">
+            <li>Clicking <strong>Propose Barter</strong> on the Matches page now opens an inline dialog — previously navigated to /app/barters with no effect.</li>
+            <li>Propose dialog pre-fills both matched items (yours and theirs), includes an optional message field, and navigates to the new barter conversation on submit.</li>
+            <li>Clicking <strong>View Profile</strong> now opens a slide-in sheet showing the matched user's full public profile — previously redirected to the community marketplace.</li>
+            <li>Profile sheet displays: name, role, location, star rating, all active offers with estimated values, and all active requests.</li>
+            <li>Profile sheet includes a <strong>Propose Barter</strong> shortcut button that opens the propose dialog directly.</li>
+          </ul>
+        </div>
+
+        <div class="change-group">
+          <div class="group-label api">⬡ API</div>
+          <ul class="change-list">
+            <li><code>GET /api/users/:id/profile</code> — new endpoint returning public profile: name, role, city, country, active offers, active requests, and rating summary.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="release-divider"></div>
+
+      <!-- v0.2.0 -->
+      <div class="release" id="v0-2-0">
+        <div class="release-header">
+          <div class="release-left">
+            <span class="version-badge minor">v0.2.0</span>
+            <div class="release-title">
+              Notification System
+              <small>Feature release</small>
+            </div>
+          </div>
+          <div class="release-date">12 Dec 2026</div>
+        </div>
+
+        <div class="change-group">
+          <div class="group-label feat">✦ Feature</div>
+          <ul class="change-list">
+            <li>Added <strong>Notification Bell</strong> component in the top header bar across all app pages.</li>
+            <li>Shows live unread count badge; clicking opens a dropdown of recent notifications.</li>
+            <li>Notifications are automatically created when a new barter proposal is received.</li>
+            <li>Mark individual notifications or all as read in one click.</li>
+          </ul>
+        </div>
+
+        <div class="change-group">
+          <div class="group-label api">⬡ API</div>
+          <ul class="change-list">
+            <li><code>GET /api/notifications</code> — returns notification list and unread count.</li>
+            <li><code>PATCH /api/notifications/read-all</code> — marks all notifications read.</li>
+            <li><code>PATCH /api/notifications/:id/read</code> — marks a single notification read.</li>
+          </ul>
+        </div>
+
+        <div class="change-group">
+          <div class="group-label db">◈ Database</div>
+          <ul class="change-list">
+            <li>Added <code>notifications</code> table: <code>userId</code>, <code>type</code>, <code>title</code>, <code>body</code>, <code>relatedProposalId</code>, <code>read</code>, <code>createdAt</code>.</li>
+            <li>Added <code>notifications</code> relation on the <code>users</code> table.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="release-divider"></div>
+
+      <!-- v0.1.0 -->
+      <div class="release" id="v0-1-0">
+        <div class="release-header">
+          <div class="release-left">
+            <span class="version-badge minor">v0.1.0</span>
+            <div class="release-title">
+              Location Validation, Cities API &amp; Dashboard Improvements
+              <small>Feature release</small>
+            </div>
+          </div>
+          <div class="release-date">12 Dec 2026</div>
+        </div>
+
+        <div class="change-group">
+          <div class="group-label feat">✦ Feature</div>
+          <ul class="change-list">
+            <li>Added <code>isValidCity</code> and <code>isValidCountry</code> validators in <code>shared/schema.ts</code> with a full list of valid countries (<code>VALID_COUNTRIES</code>).</li>
+            <li>Server-side location validation applied to profile updates, offer create/update, and request create/update — invalid values rejected with 400.</li>
+            <li>Added <strong>Sign Out</strong> button directly on the dashboard header.</li>
+            <li>Proposals section on dashboard now shows a skeleton loader while loading instead of an empty-state flash.</li>
+            <li>Match summary query uses a 5-minute stale time to reduce unnecessary refetches.</li>
+          </ul>
+        </div>
+
+        <div class="change-group">
+          <div class="group-label api">⬡ API</div>
+          <ul class="change-list">
+            <li><code>GET /api/cities?country=&lt;name&gt;</code> — proxies city lookup from CountriesNow API for location dropdowns.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="release-divider"></div>
+
+      <!-- v0.0.1 -->
+      <div class="release" id="v0-0-1">
+        <div class="release-header">
+          <div class="release-left">
+            <span class="version-badge patch">v0.0.1</span>
+            <div class="release-title">
+              Matches Page — Navigation Fix
+              <small>Bug fix</small>
+            </div>
+          </div>
+          <div class="release-date">12 Dec 2026</div>
+        </div>
+
+        <div class="change-group">
+          <div class="group-label fix">✓ Fix</div>
+          <ul class="change-list">
+            <li>Fixed broken <strong>Propose Barter</strong> and <strong>View Profile</strong> links on the Matches page navigating to <code>/barters</code> and <code>/community</code> (missing <code>/app</code> prefix), causing a 404.</li>
+            <li>Corrected to <code>/app/barters</code> and <code>/app/community</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div><!-- /body -->
+
+    <!-- Footer -->
+    <div class="footer">
+      <div class="footer-scheme">
+        <strong>Versioning scheme</strong>
+        <div class="scheme-badges">
+          <span class="scheme-badge" style="background:#dcfce7;color:#15803d;">+0.0.1 bug fix</span>
+          <span class="scheme-badge" style="background:#eef2ff;color:#4338ca;">+0.1.0 new feature</span>
+          <span class="scheme-badge" style="background:#fdf2f8;color:#9d174d;">+1.0.0 major release</span>
+        </div>
+      </div>
+      <div class="footer-generated">Generated 12 Dec 2026 · BizBarter internal</div>
+    </div>
+
+  </div>
+</body>
+</html>

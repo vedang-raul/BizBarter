@@ -5,7 +5,7 @@ import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { storage } from "./storage";
-import { User as SelectUser } from "@shared/schema";
+import { User as SelectUser, isValidCountry, isValidCity } from "@shared/schema";
 
 declare global {
   namespace Express {
@@ -35,14 +35,19 @@ export async function comparePasswords(supplied: string, stored: string) {
 }
 
 export function setupAuth(app: Express) {
+  if (!process.env.SESSION_SECRET) {
+    throw new Error("SESSION_SECRET environment variable must be set");
+  }
+
   const sessionSettings: session.SessionOptions = {
-    secret: process.env.SESSION_SECRET!,
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     store: storage.sessionStore,
     cookie: {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     },
   };
@@ -85,6 +90,13 @@ export function setupAuth(app: Express) {
 
       if (!username || !email || !password || !name) {
         return res.status(400).send("Username, email, password, and name are required");
+      }
+
+      if (rest.city && !isValidCity(rest.city)) {
+        return res.status(400).json({ message: "City name contains invalid characters" });
+      }
+      if (rest.country && !isValidCountry(rest.country)) {
+        return res.status(400).json({ message: "Invalid country" });
       }
 
       const existingUser = await storage.getUserByUsername(username);

@@ -13,6 +13,7 @@ import { z } from "zod";
 import { fromZodError } from "zod-validation-error";
 import { notifyNewProposal, notifyProposalUpdate, broadcastToProposal, generateWebSocketToken } from "./websocket";
 import { findMatches, getMatchingSummary } from "./matching";
+import { isValidCountry, isValidCity } from "@shared/schema";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -37,6 +38,23 @@ export async function registerRoutes(
     next();
   };
 
+  const locationSchema = z.object({
+    city: z.string().optional().nullable().refine(
+      (v) => !v || isValidCity(v),
+      "City name contains invalid characters"
+    ),
+    country: z.string().optional().nullable().refine(
+      (v) => !v || isValidCountry(v),
+      "Invalid country"
+    ),
+  });
+
+  function validateLocation(city: unknown, country: unknown): string | null {
+    const result = locationSchema.safeParse({ city, country });
+    if (!result.success) return fromZodError(result.error).message;
+    return null;
+  }
+
   // ===== USER PROFILE =====
 
   const updateProfileSchema = z.object({
@@ -46,8 +64,14 @@ export async function registerRoutes(
     role: z.string().optional().nullable(),
     about: z.string().optional().nullable(),
     skills: z.string().optional().nullable(),
-    city: z.string().optional().nullable(),
-    country: z.string().optional().nullable(),
+    city: z.string().optional().nullable().refine(
+      (v) => !v || isValidCity(v),
+      "City name contains invalid characters"
+    ),
+    country: z.string().optional().nullable().refine(
+      (v) => !v || isValidCountry(v),
+      "Invalid country"
+    ),
     website: z.string().optional().nullable(),
     linkedin: z.string().optional().nullable(),
   });
@@ -116,6 +140,67 @@ export async function registerRoutes(
     }
   });
 
+  // ===== NOTIFICATIONS =====
+
+  app.get("/api/notifications", requireAuth, async (req, res) => {
+    try {
+      const [notifs, unreadCount] = await Promise.all([
+        storage.getNotificationsForUser(req.user!.id),
+        storage.getUnreadCount(req.user!.id),
+      ]);
+      res.json({ notifications: notifs, unreadCount });
+    } catch (error) {
+      res.status(500).send("Failed to fetch notifications");
+    }
+  });
+
+  app.patch("/api/notifications/read-all", requireAuth, async (req, res) => {
+    try {
+      await storage.markAllNotificationsRead(req.user!.id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).send("Failed to mark notifications as read");
+    }
+  });
+
+  app.patch("/api/notifications/:id/read", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.markNotificationRead(id, req.user!.id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).send("Failed to mark notification as read");
+    }
+  });
+
+  // ===== LOCATION PROXY =====
+
+  // Returns cities for a given country via CountriesNow API
+  app.get("/api/cities", async (req, res) => {
+    const country = req.query.country;
+    if (!country || typeof country !== "string") {
+      return res.status(400).json({ message: "country query param required" });
+    }
+    try {
+      const response = await fetch("https://countriesnow.space/api/v0.1/countries/cities", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ country }),
+      });
+      if (!response.ok) {
+        return res.status(502).json({ message: "Failed to fetch cities" });
+      }
+      const data = await response.json() as { error: boolean; data?: string[] };
+      if (data.error || !data.data) {
+        return res.json({ cities: [] });
+      }
+      res.json({ cities: data.data.sort() });
+    } catch (err) {
+      console.error("Cities proxy error:", err);
+      res.status(502).json({ message: "Failed to fetch cities" });
+    }
+  });
+
   // ===== OFFERS ROUTES =====
 
   // Get user's own offers
@@ -142,17 +227,20 @@ export async function registerRoutes(
   // Create offer
   app.post("/api/offers", requireAuth, async (req, res) => {
     try {
+      const locationErr = validateLocation(req.body.city, req.body.country);
+      if (locationErr) return res.status(400).json({ message: locationErr });
+
       const validationResult = insertOfferSchema.safeParse({
         ...req.body,
         userId: req.user!.id,
       });
-      
+
       if (!validationResult.success) {
-        return res.status(400).json({ 
-          message: fromZodError(validationResult.error).message 
+        return res.status(400).json({
+          message: fromZodError(validationResult.error).message
         });
       }
-      
+
       const offer = await storage.createOffer(validationResult.data);
       res.status(201).json(offer);
     } catch (error) {
@@ -175,6 +263,9 @@ export async function registerRoutes(
         return res.status(403).send("Forbidden");
       }
       
+      const locationErr = validateLocation(req.body.city, req.body.country);
+      if (locationErr) return res.status(400).json({ message: locationErr });
+
       const updatedOffer = await storage.updateOffer(offerId, req.body);
       res.json(updatedOffer);
     } catch (error) {
@@ -229,6 +320,9 @@ export async function registerRoutes(
   // Create request
   app.post("/api/requests", requireAuth, async (req, res) => {
     try {
+      const locationErr = validateLocation(req.body.city, req.body.country);
+      if (locationErr) return res.status(400).json({ message: locationErr });
+
       const validationResult = insertRequestSchema.safeParse({
         ...req.body,
         userId: req.user!.id,
@@ -262,6 +356,9 @@ export async function registerRoutes(
         return res.status(403).send("Forbidden");
       }
       
+      const locationErr = validateLocation(req.body.city, req.body.country);
+      if (locationErr) return res.status(400).json({ message: locationErr });
+
       const updatedRequest = await storage.updateRequest(requestId, req.body);
       res.json(updatedRequest);
     } catch (error) {
@@ -339,10 +436,19 @@ export async function registerRoutes(
       }
       
       const proposal = await storage.createBarterProposal(validationResult.data);
-      
+
+      await storage.createNotification({
+        userId: proposal.recipientId,
+        type: "new_proposal",
+        title: "New barter proposal",
+        body: `You have a new barter request from ${req.user!.name}`,
+        relatedProposalId: proposal.id,
+        read: false,
+      });
+
       // Notify recipient via WebSocket
       notifyNewProposal(proposal.recipientId, proposal);
-      
+
       res.status(201).json(proposal);
     } catch (error) {
       console.error("Failed to create barter proposal:", error);
@@ -366,13 +472,28 @@ export async function registerRoutes(
       }
       
       const updatedProposal = await storage.updateBarterProposal(proposalId, req.body);
-      
+
+      if (req.body.status && ["ACCEPTED", "DECLINED", "COMPLETED", "CANCELLED"].includes(req.body.status)) {
+        const statusLabel = (req.body.status as string).toLowerCase();
+        const notifyUserId = req.user!.id === proposal.recipientId
+          ? proposal.initiatorId
+          : proposal.recipientId;
+        await storage.createNotification({
+          userId: notifyUserId,
+          type: `proposal_${statusLabel}`,
+          title: `Proposal ${statusLabel}`,
+          body: `Your barter proposal was ${statusLabel} by ${req.user!.name}`,
+          relatedProposalId: proposal.id,
+          read: false,
+        });
+      }
+
       // Notify both parties via WebSocket
-      const otherUserId = req.user!.id === proposal.initiatorId 
-        ? proposal.recipientId 
+      const otherUserId = req.user!.id === proposal.initiatorId
+        ? proposal.recipientId
         : proposal.initiatorId;
       notifyProposalUpdate(otherUserId, updatedProposal);
-      
+
       res.json(updatedProposal);
     } catch (error) {
       res.status(500).send("Failed to update barter proposal");
@@ -411,6 +532,34 @@ export async function registerRoutes(
       res.status(201).json(message);
     } catch (error) {
       res.status(500).send("Failed to create message");
+    }
+  });
+
+  // ===== USER PROFILE ROUTES =====
+
+  // Get public profile for a user (name, role, city, active offers/requests, rating)
+  app.get("/api/users/:id/profile", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const user = await storage.getUser(userId);
+      if (!user) return res.status(404).send("User not found");
+      const [offers, requests, rating] = await Promise.all([
+        storage.getOffersByUser(userId),
+        storage.getRequestsByUser(userId),
+        storage.getUserRating(userId),
+      ]);
+      res.json({
+        id: user.id,
+        name: user.name,
+        role: user.role,
+        city: user.city,
+        country: user.country,
+        offers: offers.filter(o => o.active),
+        requests: requests.filter(r => r.active),
+        rating,
+      });
+    } catch (error) {
+      res.status(500).send("Failed to fetch user profile");
     }
   });
 

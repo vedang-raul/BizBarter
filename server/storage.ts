@@ -1,12 +1,13 @@
-import { 
-  users, 
-  offers, 
-  requests, 
-  barterProposals, 
+import {
+  users,
+  offers,
+  requests,
+  barterProposals,
   messages,
   reviews,
-  type User, 
-  type InsertUser, 
+  notifications,
+  type User,
+  type InsertUser,
   type Offer,
   type InsertOffer,
   type Request,
@@ -17,9 +18,11 @@ import {
   type InsertMessage,
   type Review,
   type InsertReview,
+  type Notification,
+  type InsertNotification,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, or, desc } from "drizzle-orm";
+import { eq, and, or, desc, count, sql } from "drizzle-orm";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
 import { pool } from "./db";
@@ -73,6 +76,13 @@ export interface IStorage {
   getReviewForProposal(proposalId: number, reviewerId: number): Promise<Review | undefined>;
   createReview(review: InsertReview): Promise<Review>;
   getUserRating(userId: number): Promise<{ averageRating: number; totalReviews: number }>;
+
+  // Notifications
+  createNotification(data: InsertNotification): Promise<Notification>;
+  getNotificationsForUser(userId: number, limit?: number): Promise<Notification[]>;
+  getUnreadCount(userId: number): Promise<number>;
+  markNotificationRead(id: number, userId: number): Promise<void>;
+  markAllNotificationsRead(userId: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -552,6 +562,42 @@ export class DatabaseStorage implements IStorage {
       averageRating: Math.round(averageRating * 10) / 10,
       totalReviews: userReviews.length,
     };
+  }
+
+  async createNotification(data: InsertNotification): Promise<Notification> {
+    const [notif] = await db.insert(notifications).values(data).returning();
+    return notif;
+  }
+
+  async getNotificationsForUser(userId: number, limit = 50): Promise<Notification[]> {
+    return db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt))
+      .limit(limit);
+  }
+
+  async getUnreadCount(userId: number): Promise<number> {
+    const [row] = await db
+      .select({ cnt: count() })
+      .from(notifications)
+      .where(and(eq(notifications.userId, userId), eq(notifications.read, false)));
+    return row?.cnt ?? 0;
+  }
+
+  async markNotificationRead(id: number, userId: number): Promise<void> {
+    await db
+      .update(notifications)
+      .set({ read: true })
+      .where(and(eq(notifications.id, id), eq(notifications.userId, userId)));
+  }
+
+  async markAllNotificationsRead(userId: number): Promise<void> {
+    await db
+      .update(notifications)
+      .set({ read: true })
+      .where(eq(notifications.userId, userId));
   }
 }
 
