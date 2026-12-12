@@ -37,9 +37,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const res = await apiRequest("POST", "/api/login", credentials);
       return await res.json();
     },
-    onSuccess: (user: SelectUser) => {
-      queryClient.clear();
-      queryClient.setQueryData(["/api/user"], user);
+    onSuccess: () => {
+      window.location.href = "/app";
     },
     onError: (error: Error) => {
       toast({
@@ -55,8 +54,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const res = await apiRequest("POST", "/api/register", credentials);
       return await res.json();
     },
-    onSuccess: (user: SelectUser) => {
-      queryClient.setQueryData(["/api/user"], user);
+    onSuccess: () => {
+      window.location.href = "/app";
     },
     onError: (error: Error) => {
       toast({
@@ -72,7 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await apiRequest("POST", "/api/logout");
     },
     onSuccess: () => {
-      queryClient.clear();
+      window.location.href = "/auth";
     },
     onError: (error: Error) => {
       toast({
