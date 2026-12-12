@@ -1,0 +1,65 @@
+Deploy BizBarter from GitHub on Replit
+=======================================
+
+REPO:   https://github.com/vedang-raul/BizBarter
+BRANCH: main
+COMMIT: e8e9733  (feat: notifications, location validation, matches dialogs, release notes)
+
+─────────────────────────────────────────────
+STEP 1 — Import the repo
+─────────────────────────────────────────────
+1. Go to https://replit.com and click "+ Create Repl"
+2. Choose "Import from GitHub"
+3. Paste: https://github.com/vedang-raul/BizBarter
+4. Select branch: main
+5. After import, open the Shell and run:
+     git checkout e8e9733
+   (This pins you to the exact tested commit.)
+
+─────────────────────────────────────────────
+STEP 2 — Set environment variables (Secrets)
+─────────────────────────────────────────────
+In Replit sidebar → "Secrets", add all three:
+
+  Key                 Value
+  ──────────────────  ──────────────────────────────────────
+  DATABASE_URL        <your Neon PostgreSQL connection string>
+  SESSION_SECRET      <any long random string, e.g. 64 chars>
+  NODE_ENV            production
+
+─────────────────────────────────────────────
+STEP 3 — Configure the run command
+─────────────────────────────────────────────
+In Replit → "Settings" → "Run command", set it to:
+
+  npm run start
+
+(This runs the production build. Do NOT use "npm run dev" in production.)
+
+─────────────────────────────────────────────
+STEP 4 — Build and push the DB schema
+─────────────────────────────────────────────
+In the Shell, run these in order:
+
+  npm install
+  npm run build
+  npm run db:push
+
+"db:push" applies the latest Drizzle schema to your Neon database,
+including the new "notifications" table added in this release.
+
+─────────────────────────────────────────────
+STEP 5 — Run
+─────────────────────────────────────────────
+Click the green "Run" button (or run `npm run start` in the Shell).
+Replit will assign a public URL like https://bizbarter.yourname.repl.co
+
+─────────────────────────────────────────────
+NOTES
+─────────────────────────────────────────────
+- The app serves both the API and the React frontend from a single
+  Express server on the port Replit assigns via the PORT env variable.
+- WebSocket (/ws) is used for real-time barter messaging — Replit
+  supports WebSockets on its hosted URLs out of the box.
+- If you redeploy later, always run "npm run db:push" after pulling
+  new commits that contain schema changes (shared/schema.ts).

@@ -12,13 +12,13 @@ interface BarterMatch {
   myItem: {
     id: number;
     title: string;
-    category: string;
+    categories: string[];
     type: "offer" | "request";
   };
   theirItem: {
     id: number;
     title: string;
-    category: string;
+    categories: string[];
     type: "offer" | "request";
   };
   user: Pick<User, "id" | "name" | "role" | "city" | "country">;
@@ -27,29 +27,37 @@ interface BarterMatch {
 }
 
 // Category match scoring (40% weight = 40 points max)
-function calculateCategoryMatch(category1: string, category2: string): MatchScore {
-  if (category1 === category2) {
-    return { score: 40, reasons: ["Same category"] };
+function calculateCategoryMatch(cats1: string[], cats2: string[]): MatchScore {
+  const set1 = new Set(cats1);
+  const set2 = new Set(cats2);
+  const overlap = [...set1].filter((c) => set2.has(c));
+  if (overlap.length > 0) {
+    return { score: 40, reasons: [`Matching categor${overlap.length > 1 ? "ies" : "y"}: ${overlap.join(", ")}`] };
   }
-  
+
   const relatedCategories: Record<string, string[]> = {
-    "Design": ["Development", "Marketing", "Photography"],
-    "Development": ["Design", "Marketing"],
-    "Marketing": ["Design", "Writing", "Photography"],
-    "Legal": ["Finance", "Admin"],
+    "Design": ["Development", "Tech", "Marketing", "Photography"],
+    "Development": ["Design", "Tech", "Marketing"],
+    "Tech": ["Development", "Design", "Admin", "Operations"],
+    "Marketing": ["Design", "Writing", "Photography", "Consumer Products"],
+    "Legal": ["Finance", "Admin", "Operations"],
     "Finance": ["Legal", "Admin", "Coaching"],
     "Photography": ["Design", "Marketing", "Writing"],
     "Writing": ["Marketing", "Design"],
-    "Coaching": ["Finance", "Admin"],
-    "Admin": ["Legal", "Finance", "Coaching"],
+    "Coaching": ["Finance", "Admin", "Operations"],
+    "Admin": ["Legal", "Finance", "Coaching", "Operations"],
+    "Operations": ["Admin", "Tech", "Legal", "Coaching"],
+    "Consumer Products": ["Marketing", "Other"],
     "Other": [],
   };
-  
-  const related1 = relatedCategories[category1] || [];
-  if (related1.includes(category2)) {
-    return { score: 20, reasons: ["Related categories"] };
+
+  for (const c1 of cats1) {
+    const related = relatedCategories[c1] || [];
+    if (cats2.some((c2) => related.includes(c2))) {
+      return { score: 20, reasons: ["Related categories"] };
+    }
   }
-  
+
   return { score: 0, reasons: [] };
 }
 
@@ -132,7 +140,7 @@ export async function findMatches(userId: number, limit: number = 10): Promise<B
       userId: offers.userId,
       title: offers.title,
       description: offers.description,
-      category: offers.category,
+      categories: offers.categories,
       estimatedValue: offers.estimatedValue,
       isRemoteFriendly: offers.isRemoteFriendly,
       city: offers.city,
@@ -158,7 +166,7 @@ export async function findMatches(userId: number, limit: number = 10): Promise<B
       userId: requests.userId,
       title: requests.title,
       description: requests.description,
-      category: requests.category,
+      categories: requests.categories,
       estimatedValue: requests.estimatedValue,
       isRemoteFriendly: requests.isRemoteFriendly,
       city: requests.city,
@@ -185,26 +193,26 @@ export async function findMatches(userId: number, limit: number = 10): Promise<B
   // Match user's offers with others' requests
   for (const myOffer of userOffers) {
     for (const theirRequest of otherRequests) {
-      const categoryMatch = calculateCategoryMatch(myOffer.category, theirRequest.category);
+      const categoryMatch = calculateCategoryMatch(myOffer.categories ?? [], theirRequest.categories ?? []);
       const locationMatch = calculateLocationMatch(myOffer, theirRequest);
       const valueMatch = calculateValueMatch(myOffer.estimatedValue, theirRequest.estimatedValue);
-      
+
       const totalScore = categoryMatch.score + locationMatch.score + valueMatch.score;
       const reasons = [...categoryMatch.reasons, ...locationMatch.reasons, ...valueMatch.reasons].filter(Boolean);
-      
+
       if (totalScore >= 25) {
         const match: BarterMatch = {
           type: "offer-to-request",
           myItem: {
             id: myOffer.id,
             title: myOffer.title,
-            category: myOffer.category,
+            categories: myOffer.categories ?? [],
             type: "offer",
           },
           theirItem: {
             id: theirRequest.id,
             title: theirRequest.title,
-            category: theirRequest.category,
+            categories: theirRequest.categories ?? [],
             type: "request",
           },
           user: theirRequest.user,
@@ -223,26 +231,26 @@ export async function findMatches(userId: number, limit: number = 10): Promise<B
   // Match user's requests with others' offers
   for (const myRequest of userRequests) {
     for (const theirOffer of otherOffers) {
-      const categoryMatch = calculateCategoryMatch(myRequest.category, theirOffer.category);
+      const categoryMatch = calculateCategoryMatch(myRequest.categories ?? [], theirOffer.categories ?? []);
       const locationMatch = calculateLocationMatch(myRequest, theirOffer);
       const valueMatch = calculateValueMatch(myRequest.estimatedValue, theirOffer.estimatedValue);
-      
+
       const totalScore = categoryMatch.score + locationMatch.score + valueMatch.score;
       const reasons = [...categoryMatch.reasons, ...locationMatch.reasons, ...valueMatch.reasons].filter(Boolean);
-      
+
       if (totalScore >= 25) {
         const match: BarterMatch = {
           type: "request-to-offer",
           myItem: {
             id: myRequest.id,
             title: myRequest.title,
-            category: myRequest.category,
+            categories: myRequest.categories ?? [],
             type: "request",
           },
           theirItem: {
             id: theirOffer.id,
             title: theirOffer.title,
-            category: theirOffer.category,
+            categories: theirOffer.categories ?? [],
             type: "offer",
           },
           user: theirOffer.user,
@@ -337,8 +345,9 @@ export async function getMatchingSummary(userId: number): Promise<{
   // Count categories
   const categoryCounts: Record<string, number> = {};
   for (const match of matches) {
-    const cat = match.theirItem.category;
-    categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
+    for (const cat of match.theirItem.categories) {
+      categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
+    }
   }
   
   const topCategories = Object.entries(categoryCounts)

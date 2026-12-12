@@ -31,13 +31,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -54,6 +47,7 @@ import {
   DollarSign,
   Loader2,
   ArrowLeft,
+  Filter,
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -65,7 +59,7 @@ import { isValidCountry, isValidCity } from "@/lib/countries";
 const offerSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
   description: z.string().min(10, "Description must be at least 10 characters"),
-  category: z.string().min(1, "Please select a category"),
+  categories: z.array(z.string()).min(1, "Please select at least one category"),
   estimatedValue: z.string().optional(),
   isRemoteFriendly: z.boolean().default(true),
   city: z.string().optional().refine(
@@ -95,7 +89,7 @@ function OfferForm({
     defaultValues: {
       title: offer?.title || "",
       description: offer?.description || "",
-      category: offer?.category || "",
+      categories: offer?.categories || [],
       estimatedValue: offer?.estimatedValue?.toString() || "",
       isRemoteFriendly: offer?.isRemoteFriendly ?? true,
       city: offer?.city || user?.city || "",
@@ -189,50 +183,62 @@ function OfferForm({
           )}
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="category"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Category *</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                  <FormControl>
-                    <SelectTrigger data-testid="select-offer-category">
-                      <SelectValue placeholder="Select category" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {CATEGORIES.map((cat) => (
-                      <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+        <FormField
+          control={form.control}
+          name="categories"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Categories * <span className="text-muted-foreground font-normal">(select all that apply)</span></FormLabel>
+              <FormControl>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {CATEGORIES.map((cat) => {
+                    const selected = field.value.includes(cat);
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => {
+                          const next = selected
+                            ? field.value.filter((c) => c !== cat)
+                            : [...field.value, cat];
+                          field.onChange(next);
+                        }}
+                        className={`px-3 py-1 rounded-full text-sm border transition-colors ${
+                          selected
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "bg-background text-muted-foreground border-border hover:border-primary hover:text-foreground"
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    );
+                  })}
+                </div>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-          <FormField
-            control={form.control}
-            name="estimatedValue"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Estimated Value ($)</FormLabel>
-                <FormControl>
-                  <Input 
-                    type="number" 
-                    placeholder="e.g., 500" 
-                    {...field} 
-                    data-testid="input-offer-value"
-                  />
-                </FormControl>
-                <FormDescription>Optional dollar equivalent</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
+        <FormField
+          control={form.control}
+          name="estimatedValue"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Estimated Value ($)</FormLabel>
+              <FormControl>
+                <Input
+                  type="number"
+                  placeholder="e.g., 500"
+                  {...field}
+                  data-testid="input-offer-value"
+                />
+              </FormControl>
+              <FormDescription>Optional dollar equivalent</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
         <LocationPicker
           country={form.watch("country")}
@@ -310,7 +316,9 @@ function OfferCard({ offer, onEdit }: { offer: Offer; onEdit: (offer: Offer) => 
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap mb-2">
-              <Badge variant="secondary">{offer.category}</Badge>
+              {(offer.categories ?? []).map((cat) => (
+                <Badge key={cat} variant="secondary">{cat}</Badge>
+              ))}
               {!offer.active && <Badge variant="outline">Inactive</Badge>}
             </div>
             <CardTitle className="text-lg line-clamp-1">{offer.title}</CardTitle>
@@ -372,10 +380,14 @@ function OfferCard({ offer, onEdit }: { offer: Offer; onEdit: (offer: Offer) => 
 function OffersListPage() {
   const [editingOffer, setEditingOffer] = useState<Offer | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [filterCat, setFilterCat] = useState<string | null>(null);
 
-  const { data: offers = [], isLoading } = useQuery<Offer[]>({
+  const { data: allOffers = [], isLoading } = useQuery<Offer[]>({
     queryKey: ["/api/offers"],
   });
+  const offers = filterCat
+    ? allOffers.filter((o) => (o.categories ?? []).includes(filterCat))
+    : allOffers;
 
   return (
     <AppLayout>
@@ -402,6 +414,29 @@ function OffersListPage() {
               <OfferForm onSuccess={() => setIsCreateOpen(false)} />
             </DialogContent>
           </Dialog>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap mb-6">
+          <Filter className="h-4 w-4 text-muted-foreground shrink-0" />
+          <button
+            onClick={() => setFilterCat(null)}
+            className={`px-3 py-1 rounded-full text-sm border transition-colors ${
+              !filterCat ? "bg-primary text-primary-foreground border-primary" : "bg-background text-muted-foreground border-border hover:border-primary hover:text-foreground"
+            }`}
+          >
+            All
+          </button>
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setFilterCat(filterCat === cat ? null : cat)}
+              className={`px-3 py-1 rounded-full text-sm border transition-colors ${
+                filterCat === cat ? "bg-primary text-primary-foreground border-primary" : "bg-background text-muted-foreground border-border hover:border-primary hover:text-foreground"
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
         </div>
 
         {isLoading ? (

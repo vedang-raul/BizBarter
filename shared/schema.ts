@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, boolean, integer, timestamp, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, boolean, integer, timestamp, pgEnum, json } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -16,13 +16,16 @@ export const barterStatusEnum = pgEnum("barter_status", [
 export const categoryEnum = pgEnum("category", [
   "Design",
   "Development",
+  "Tech",
   "Legal",
   "Marketing",
   "Coaching",
   "Admin",
+  "Operations",
   "Photography",
   "Writing",
   "Finance",
+  "Consumer Products",
   "Other"
 ]);
 
@@ -52,7 +55,7 @@ export const offers = pgTable("offers", {
   userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   description: text("description").notNull(),
-  category: text("category").notNull(),
+  categories: json("categories").$type<string[]>().notNull().default([]),
   estimatedValue: integer("estimated_value"),
   isRemoteFriendly: boolean("is_remote_friendly").default(true),
   city: text("city"),
@@ -68,7 +71,7 @@ export const requests = pgTable("requests", {
   userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   description: text("description").notNull(),
-  category: text("category").notNull(),
+  categories: json("categories").$type<string[]>().notNull().default([]),
   estimatedValue: integer("estimated_value"),
   isRemoteFriendly: boolean("is_remote_friendly").default(true),
   city: text("city"),
@@ -331,13 +334,16 @@ export function isValidCity(value: string): boolean {
 export const CATEGORIES = [
   "Design",
   "Development",
+  "Tech",
   "Legal",
   "Marketing",
   "Coaching",
   "Admin",
+  "Operations",
   "Photography",
   "Writing",
   "Finance",
+  "Consumer Products",
   "Other"
 ] as const;
 

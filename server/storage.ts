@@ -142,7 +142,7 @@ export class DatabaseStorage implements IStorage {
         userId: offers.userId,
         title: offers.title,
         description: offers.description,
-        category: offers.category,
+        categories: offers.categories,
         estimatedValue: offers.estimatedValue,
         isRemoteFriendly: offers.isRemoteFriendly,
         city: offers.city,
@@ -187,7 +187,7 @@ export class DatabaseStorage implements IStorage {
         userId: offers.userId,
         title: offers.title,
         description: offers.description,
-        category: offers.category,
+        categories: offers.categories,
         estimatedValue: offers.estimatedValue,
         isRemoteFriendly: offers.isRemoteFriendly,
         city: offers.city,
@@ -223,7 +223,7 @@ export class DatabaseStorage implements IStorage {
         userId: requests.userId,
         title: requests.title,
         description: requests.description,
-        category: requests.category,
+        categories: requests.categories,
         estimatedValue: requests.estimatedValue,
         isRemoteFriendly: requests.isRemoteFriendly,
         city: requests.city,
@@ -268,7 +268,7 @@ export class DatabaseStorage implements IStorage {
         userId: requests.userId,
         title: requests.title,
         description: requests.description,
-        category: requests.category,
+        categories: requests.categories,
         estimatedValue: requests.estimatedValue,
         isRemoteFriendly: requests.isRemoteFriendly,
         city: requests.city,
@@ -318,7 +318,7 @@ export class DatabaseStorage implements IStorage {
         id: offers.id,
         title: offers.title,
         description: offers.description,
-        category: offers.category,
+        categories: offers.categories,
       }).from(offers).where(eq(offers.id, proposal.initiatorOfferId));
       initiatorOffer = offer;
     }
@@ -328,7 +328,7 @@ export class DatabaseStorage implements IStorage {
         id: requests.id,
         title: requests.title,
         description: requests.description,
-        category: requests.category,
+        categories: requests.categories,
       }).from(requests).where(eq(requests.id, proposal.initiatorRequestId));
       initiatorRequest = request;
     }
@@ -338,7 +338,7 @@ export class DatabaseStorage implements IStorage {
         id: offers.id,
         title: offers.title,
         description: offers.description,
-        category: offers.category,
+        categories: offers.categories,
       }).from(offers).where(eq(offers.id, proposal.recipientOfferId));
       recipientOffer = offer;
     }
@@ -348,7 +348,7 @@ export class DatabaseStorage implements IStorage {
         id: requests.id,
         title: requests.title,
         description: requests.description,
-        category: requests.category,
+        categories: requests.categories,
       }).from(requests).where(eq(requests.id, proposal.recipientRequestId));
       recipientRequest = request;
     }

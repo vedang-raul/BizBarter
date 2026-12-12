@@ -37,13 +37,13 @@ interface BarterMatch {
   myItem: {
     id: number;
     title: string;
-    category: string;
+    categories: string[];
     type: "offer" | "request";
   };
   theirItem: {
     id: number;
     title: string;
-    category: string;
+    categories: string[];
     type: "offer" | "request";
   };
   user: {
@@ -164,14 +164,22 @@ function ProposeBarterDialog({
                 Your {match.myItem.type}
               </p>
               <p className="font-medium text-sm">{match.myItem.title}</p>
-              <Badge variant="outline" className="mt-2 text-xs">{match.myItem.category}</Badge>
+              <div className="flex flex-wrap gap-1 mt-2">
+                {(match.myItem.categories ?? [match.myItem.category]).map((c: string) => (
+                  <Badge key={c} variant="outline" className="text-xs">{c}</Badge>
+                ))}
+              </div>
             </div>
             <div className="p-3 bg-muted/50 rounded-lg">
               <p className="text-xs text-muted-foreground mb-1">
                 Their {match.theirItem.type}
               </p>
               <p className="font-medium text-sm">{match.theirItem.title}</p>
-              <Badge variant="outline" className="mt-2 text-xs">{match.theirItem.category}</Badge>
+              <div className="flex flex-wrap gap-1 mt-2">
+                {(match.theirItem.categories ?? [match.theirItem.category]).map((c: string) => (
+                  <Badge key={c} variant="outline" className="text-xs">{c}</Badge>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -301,7 +309,11 @@ function ViewProfileSheet({
                         <div key={offer.id} className="p-3 bg-muted/50 rounded-lg">
                           <p className="text-sm font-medium">{offer.title}</p>
                           <div className="flex items-center gap-2 mt-1">
-                            <Badge variant="secondary" className="text-xs">{offer.category}</Badge>
+                            <div className="flex flex-wrap gap-1 mt-1">
+                {(offer.categories ?? [offer.category]).map((c: string) => (
+                  <Badge key={c} variant="secondary" className="text-xs">{c}</Badge>
+                ))}
+              </div>
                             {offer.estimatedValue && (
                               <span className="text-xs text-muted-foreground">
                                 ~${offer.estimatedValue}
@@ -329,7 +341,11 @@ function ViewProfileSheet({
                       {profile.requests.map((req) => (
                         <div key={req.id} className="p-3 bg-muted/50 rounded-lg">
                           <p className="text-sm font-medium">{req.title}</p>
-                          <Badge variant="secondary" className="mt-1 text-xs">{req.category}</Badge>
+                          <div className="flex flex-wrap gap-1 mt-1">
+                {(req.categories ?? [req.category]).map((c: string) => (
+                  <Badge key={c} variant="secondary" className="text-xs">{c}</Badge>
+                ))}
+              </div>
                         </div>
                       ))}
                     </div>
@@ -409,13 +425,21 @@ function MatchCard({
           <div className="flex-1 text-center">
             <p className="text-xs text-muted-foreground mb-1">Your {match.myItem.type}</p>
             <p className="text-sm font-medium">{match.myItem.title}</p>
-            <Badge variant="outline" className="mt-1 text-xs">{match.myItem.category}</Badge>
+            <div className="flex flex-wrap justify-center gap-1 mt-1">
+              {(match.myItem.categories ?? [match.myItem.category]).map((c: string) => (
+                <Badge key={c} variant="outline" className="text-xs">{c}</Badge>
+              ))}
+            </div>
           </div>
           <ArrowRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
           <div className="flex-1 text-center">
             <p className="text-xs text-muted-foreground mb-1">Their {match.theirItem.type}</p>
             <p className="text-sm font-medium">{match.theirItem.title}</p>
-            <Badge variant="outline" className="mt-1 text-xs">{match.theirItem.category}</Badge>
+            <div className="flex flex-wrap justify-center gap-1 mt-1">
+              {(match.theirItem.categories ?? [match.theirItem.category]).map((c: string) => (
+                <Badge key={c} variant="outline" className="text-xs">{c}</Badge>
+              ))}
+            </div>
           </div>
         </div>
 
