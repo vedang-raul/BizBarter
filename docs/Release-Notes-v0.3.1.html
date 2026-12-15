@@ -252,7 +252,7 @@
       <div class="header-meta">
         <span>📋 Release Notes</span>
         <span>🗓 Updated: 12 Dec 2026</span>
-        <span>🏷 Latest: v0.3.0</span>
+        <span>🏷 Latest: v0.3.1</span>
       </div>
     </div>
 
@@ -260,6 +260,7 @@
     <div class="toc">
       <div class="toc-title">Jump to version</div>
       <div class="toc-list">
+        <a class="toc-item" href="#v0-3-1">v1.0.0</a>
         <a class="toc-item" href="#v0-3-0">v0.3.0</a>
         <a class="toc-item" href="#v0-2-0">v0.2.0</a>
         <a class="toc-item" href="#v0-1-0">v0.1.0</a>
@@ -269,6 +270,49 @@
 
     <!-- Body -->
     <div class="body">
+
+      <!-- v0.3.1 -->
+      <div class="release" id="v0-3-1">
+        <div class="release-header">
+          <div class="release-left">
+            <span class="version-badge patch">v1.0.0</span>
+            <div class="release-title">
+              Multi-Category Support
+              <small>Feature release</small>
+            </div>
+          </div>
+          <div class="release-date">12 Dec 2026</div>
+        </div>
+
+        <div class="change-group">
+          <div class="group-label feat">✦ Feature</div>
+          <ul class="change-list">
+            <li>Offers and requests now support <strong>multiple categories</strong> — users can tag a listing with all categories that apply instead of picking just one.</li>
+            <li>Offers and requests forms replaced the single-select category dropdown with a <strong>multi-select tag picker</strong> (toggle chips, select all that apply).</li>
+            <li>Three new categories added: <strong>Tech</strong>, <strong>Operations</strong>, <strong>Consumer Products</strong>.</li>
+            <li>Matching algorithm updated to score category overlap across arrays — partial multi-category overlaps still score 40 points; related-category scoring extended to cover the new categories.</li>
+            <li>Match reasons now list the specific overlapping category names (e.g. "Matching categories: Tech, Design").</li>
+          </ul>
+        </div>
+
+        <div class="change-group">
+          <div class="group-label db">◈ Database</div>
+          <ul class="change-list">
+            <li>Renamed <code>category</code> column to <code>categories</code> (JSON array) on both <code>offers</code> and <code>requests</code> tables.</li>
+            <li>Added migration scripts: <code>scripts/fix-categories-column.mjs</code> (column rename) and <code>scripts/patch-offer-categories.mjs</code> (backfill existing rows).</li>
+            <li>Added community seed script: <code>scripts/seed-community.mjs</code>.</li>
+          </ul>
+        </div>
+
+        <div class="change-group">
+          <div class="group-label ui">◎ UI</div>
+          <ul class="change-list">
+            <li>Matches page updated — match cards display categories as badge arrays instead of a single badge.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="release-divider"></div>
 
       <!-- v0.3.0 -->
       <div class="release" id="v0-3-0">

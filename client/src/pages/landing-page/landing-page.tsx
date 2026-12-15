@@ -1,6 +1,15 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import heroImg from "./hero-section.png";
+import categoryGoodsImg from "./category-goods.png";
+import categoryServicesImg from "./category-services.png";
+import categorySpaceImg from "./category-space.png";
+import categoryLearningImg from "./category-learning.png";
+import chooseConnectImg from "./choose-connect.png";
+import chooseTrustImg from "./choose-trust.avif";
+import chooseEasyImg from "./choose-easy.avif";
+
 import {
   ArrowRight,
   HandshakeIcon,
@@ -18,73 +27,162 @@ import {
 
 function HeroSection() {
   return (
-    <section className="relative min-h-[90vh] flex items-center bg-gradient-to-br from-amber-50 via-white to-teal-50 dark:from-amber-950/20 dark:via-background dark:to-teal-950/20 overflow-hidden">
+    <section className="relative min-h-[90vh] flex items-center bg-gradient-to-br from-amber-50 via-white to-teal-50 dark:from-amber-950/20 dark:via-background dark:to-teal-950/20 overflow-hidden py-12 lg:py-0">
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute top-20 left-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
         <div className="absolute bottom-20 right-10 w-96 h-96 bg-accent/20 rounded-full blur-3xl" />
       </div>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full text-primary font-medium text-sm mb-8">
-            <Rocket className="w-4 h-4" />
-            Founders Helping Founders
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-foreground leading-tight mb-6">
-            Trade Skills, Not Cash.{" "}
-            <span className="text-primary">Welcome to BizBarter.</span>
-          </h1>
-
-          <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10">
-            Swap design for legal advice, bookkeeping for marketing, development
-            for photography. Join a community of local entrepreneurs growing
-            together through exchange.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/auth">
-              <Button
-                size="lg"
-                className="w-full sm:w-auto text-base px-8"
-                data-testid="button-join-community"
-              >
-                Join the Barter Community
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-            <a href="#how-it-works">
-              <Button
-                variant="outline"
-                size="lg"
-                className="w-full sm:w-auto text-base px-8"
-                data-testid="button-how-it-works"
-              >
-                See How It Works
-              </Button>
-            </a>
-          </div>
-
-          <div className="mt-16 flex flex-wrap justify-center gap-8 text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <Users className="w-5 h-5 text-primary" />
-              <span className="text-sm">500+ Active Members</span>
+        {/* Changed to a 2-column grid to fit the 1st image on the right */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          {/* Left Column: Text & Buttons */}
+          <div className="text-center lg:text-left">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full text-primary font-medium text-sm mb-8">
+              <Rocket className="w-4 h-4" />
+              Founders Helping Founders
             </div>
-            <div className="flex items-center gap-2">
-              {/* <HandshakeIcon className="w-5 h-5 text-accent-foreground" /> */}
+
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-foreground leading-tight mb-6">
+              Trade Skills, Not Cash.{" "}
+              <span className="text-primary">Welcome to BizBarter.</span>
+            </h1>
+
+            <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto lg:mx-0 mb-10">
+              Swap design for legal advice, bookkeeping for marketing,
+              development for photography. Join a community of local
+              entrepreneurs growing together through exchange.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+              <Link href="/auth">
+                <Button
+                  size="lg"
+                  className="w-full sm:w-auto text-base px-8"
+                  data-testid="button-join-community"
+                >
+                  Join the Barter Community
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </Link>
+              <a href="#how-it-works">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="w-full sm:w-auto text-base px-8"
+                  data-testid="button-how-it-works"
+                >
+                  See How It Works
+                </Button>
+              </a>
+            </div>
+
+            <div className="mt-12 flex flex-wrap justify-center lg:justify-start gap-6 text-muted-foreground">
+              <div className="flex items-center gap-2">
+                <Users className="w-5 h-5 text-primary" />
+                <span className="text-sm">500+ Active Members</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <img
+                  src="/logo/bb3.png"
+                  alt="BizBarter Logo"
+                  className="w-8 h-8 object-contain"
+                />
+                <span className="text-sm">1,200+ Successful Barters</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Heart className="w-5 h-5 text-primary" />
+                <span className="text-sm">98% Satisfaction Rate</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: IMAGE 1 */}
+          <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
+            <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-border/50 bg-background">
               <img
-                src="/logo/bb3.png"
-                alt="BizBarter Logo"
-                className="w-12 h-12 object-contain"
+                src={heroImg}
+                alt="Founders collaborating and bartering skills"
+                className="w-full h-auto object-cover aspect-[4/3]"
               />
-
-              <span className="text-sm">1,200+ Successful Barters</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Heart className="w-5 h-5 text-primary" />
-              <span className="text-sm">98% Satisfaction Rate</span>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// NEW SECTION: Browse Categories (Images 2, 3, 4, 5)
+function BrowseCategoriesSection() {
+  const categories = [
+    {
+      title: "Goods",
+      description:
+        "Trade locally made products, food, or surplus inventory — from handcrafted goods to extra supplies.",
+      image: categoryGoodsImg, // <-- REPLACE WITH IMAGE 2 PATH
+      href: "/app/community?category=goods",
+    },
+    {
+      title: "Services",
+      description:
+        "Business, creative, and professional services that help your venture grow.",
+      image: categoryServicesImg, // <-- REPLACE WITH IMAGE 3 PATH
+      href: "/app/community?category=services",
+    },
+    {
+      title: "Space & Rentals",
+      description:
+        "Barter for access to event spaces, kitchens, retail pop-ups, or tools you need temporarily.",
+      image: categorySpaceImg, // <-- REPLACE WITH IMAGE 4 PATH
+      href: "/app/community?category=space",
+    },
+    {
+      title: "Learning & Growth",
+      description:
+        "Share or join classes, workshops, and mentorship opportunities to build skills and connections.",
+      image: categoryLearningImg, // <-- REPLACE WITH IMAGE 5 PATH
+      href: "/app/community?category=learning",
+    },
+  ];
+
+  return (
+    <section className="py-20 sm:py-28 bg-muted/30">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <h2 className="text-3xl sm:text-4xl font-semibold text-foreground mb-4">
+            Browse Categories to Barter
+          </h2>
+          <p className="text-lg text-muted-foreground">
+            BizBarter is where local creativity meets practical value. From
+            crafted goods to spare time and services, explore categories to turn
+            your resources into real opportunities.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {categories.map((category) => (
+            <Card
+              key={category.title}
+              className="overflow-hidden flex flex-col hover-elevate"
+            >
+              <div className="aspect-[16/10] w-full overflow-hidden bg-muted">
+                <img
+                  src={category.image}
+                  alt={category.title}
+                  className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                />
+              </div>
+              <CardContent className="p-6 flex flex-col flex-grow">
+                <h3 className="text-xl font-semibold text-foreground mb-2">
+                  {category.title}
+                </h3>
+                <p className="text-sm text-muted-foreground mb-6 flex-grow">
+                  {category.description}
+                </p>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       </div>
     </section>
@@ -154,6 +252,68 @@ function HowItWorksSection() {
   );
 }
 
+// NEW SECTION: Why Choose BizBarter (Images 6, 7, 8)
+function WhyChooseBizBarterSection() {
+  const reasons = [
+    {
+      title: "Connect & Grow",
+      description:
+        "Join a vibrant community of local artisans, makers, and entrepreneurs to grow your network & business.",
+      image: chooseConnectImg, // <-- REPLACE WITH IMAGE 6 PATH
+    },
+    {
+      title: "Trust & Community",
+      description:
+        "Exchange with confidence in our verified network of local businesses and creators.",
+      image: chooseTrustImg, // <-- REPLACE WITH IMAGE 7 PATH
+    },
+    {
+      title: "Easy Exchange",
+      description:
+        "Simple and efficient bartering system designed for artisans and small businesses to thrive.",
+      image: chooseEasyImg, // <-- REPLACE WITH IMAGE 8 PATH
+    },
+  ];
+
+  return (
+    <section className="py-20 sm:py-28 bg-muted/30">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <h2 className="text-3xl sm:text-4xl font-semibold text-foreground mb-4">
+            Why Choose BizBarter?
+          </h2>
+          <p className="text-lg text-muted-foreground">
+            Our platform is designed to help local businesses and artisans
+            connect, collaborate, and exchange value in meaningful ways.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {reasons.map((reason) => (
+            <Card key={reason.title} className="overflow-hidden hover-elevate">
+              <div className="aspect-[16/10] w-full overflow-hidden bg-muted">
+                <img
+                  src={reason.image}
+                  alt={reason.title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <CardContent className="p-6 text-center">
+                <h3 className="text-xl font-semibold text-foreground mb-3">
+                  {reason.title}
+                </h3>
+                <p className="text-muted-foreground leading-relaxed">
+                  {reason.description}
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function WhoItsForSection() {
   const personas = [
     {
@@ -183,7 +343,7 @@ function WhoItsForSection() {
   ];
 
   return (
-    <section className="py-20 sm:py-28 bg-muted/30">
+    <section className="py-20 sm:py-28 bg-background">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <h2 className="text-3xl sm:text-4xl font-semibold text-foreground mb-4">
@@ -246,7 +406,7 @@ function WhyBarterSection() {
   ];
 
   return (
-    <section id="why-barter" className="py-20 sm:py-28 bg-background">
+    <section id="why-barter" className="py-20 sm:py-28 bg-muted/30">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div>
@@ -326,7 +486,7 @@ function TestimonialsSection() {
   ];
 
   return (
-    <section className="py-20 sm:py-28 bg-muted/30">
+    <section className="py-20 sm:py-28 bg-background">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <h2 className="text-3xl sm:text-4xl font-semibold text-foreground mb-4">
@@ -415,8 +575,6 @@ function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
           <div className="col-span-2 md:col-span-1">
             <div className="flex items-center gap-2 mb-4">
-              {/* <HandshakeIcon className="w-8 h-8 text-primary" /> */}
-
               <img
                 src="/logo/bb3.png"
                 alt="BizBarter Logo"
@@ -482,7 +640,9 @@ function Footer() {
                   Contact
                 </a>
                 <div className="mt-1 flex items-center gap-2 text-xs text-background/60">
-                  <span data-testid="text-contact-email">ldysart@bizstarts.com</span>
+                  <span data-testid="text-contact-email">
+                    ldysart@bizstarts.com
+                  </span>
                   <button
                     type="button"
                     onClick={() => {
@@ -536,8 +696,6 @@ function PublicHeader() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <Link href="/" className="flex items-center gap-2">
-            {/* <HandshakeIcon className="w-8 h-8 text-primary" /> */}
-
             <img
               src="/logo/bb3.png"
               alt="BizBarter Logo"
@@ -594,7 +752,9 @@ export default function LandingPage() {
       <PublicHeader />
       <main>
         <HeroSection />
+        <BrowseCategoriesSection />
         <HowItWorksSection />
+        <WhyChooseBizBarterSection />
         <WhoItsForSection />
         <WhyBarterSection />
         <TestimonialsSection />

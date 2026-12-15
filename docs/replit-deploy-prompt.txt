@@ -3,7 +3,7 @@ Deploy BizBarter from GitHub on Replit
 
 REPO:   https://github.com/vedang-raul/BizBarter
 BRANCH: main
-COMMIT: e8e9733  (feat: notifications, location validation, matches dialogs, release notes)
+COMMIT: 3c4a7c1  (fix: use full page reload on login/logout to clear all stale state)
 
 ─────────────────────────────────────────────
 STEP 1 — Import the repo
@@ -13,8 +13,8 @@ STEP 1 — Import the repo
 3. Paste: https://github.com/vedang-raul/BizBarter
 4. Select branch: main
 5. After import, open the Shell and run:
-     git checkout e8e9733
-   (This pins you to the exact tested commit.)
+     git checkout 3c4a7c1
+   (This pins you to the exact tested commit — do not skip this step.)
 
 ─────────────────────────────────────────────
 STEP 2 — Set environment variables (Secrets)
@@ -37,7 +37,7 @@ In Replit → "Settings" → "Run command", set it to:
 (This runs the production build. Do NOT use "npm run dev" in production.)
 
 ─────────────────────────────────────────────
-STEP 4 — Build and push the DB schema
+STEP 4 — Install, build, and migrate the DB
 ─────────────────────────────────────────────
 In the Shell, run these in order:
 
@@ -45,14 +45,29 @@ In the Shell, run these in order:
   npm run build
   npm run db:push
 
-"db:push" applies the latest Drizzle schema to your Neon database,
-including the new "notifications" table added in this release.
+IMPORTANT — this release renames the category column to categories (JSON
+array) on both offers and requests tables. Run db:push before starting
+the app or existing rows will error. If you have existing data, also run:
+
+  node scripts/fix-categories-column.mjs
+  node scripts/patch-offer-categories.mjs
 
 ─────────────────────────────────────────────
 STEP 5 — Run
 ─────────────────────────────────────────────
 Click the green "Run" button (or run `npm run start` in the Shell).
 Replit will assign a public URL like https://bizbarter.yourname.repl.co
+
+─────────────────────────────────────────────
+WHAT'S NEW IN THIS COMMIT (v0.3.1 + cache fix)
+─────────────────────────────────────────────
+- Offers and requests now support multiple categories (JSON array)
+- New categories added: Tech, Operations, Consumer Products
+- Multi-select tag picker replaces single-select dropdown in forms
+- Matching algorithm updated to handle multi-category overlap scoring
+- Migration scripts included for existing data backfill
+- Fixed: switching accounts showed stale offers/requests from previous
+  session — login/logout now do a full page reload wiping all JS state
 
 ─────────────────────────────────────────────
 NOTES
