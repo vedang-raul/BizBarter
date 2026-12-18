@@ -56,6 +56,7 @@ export const offers = pgTable("offers", {
   title: text("title").notNull(),
   description: text("description").notNull(),
   categories: json("categories").$type<string[]>().notNull().default([]),
+  images: json("images").$type<string[]>().notNull().default([]),
   estimatedValue: integer("estimated_value"),
   isRemoteFriendly: boolean("is_remote_friendly").default(true),
   city: text("city"),
@@ -236,6 +237,8 @@ export const insertOfferSchema = createInsertSchema(offers).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  images: z.array(z.string()).max(5).default([]),
 });
 
 export const insertRequestSchema = createInsertSchema(requests).omit({

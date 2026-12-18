@@ -15,6 +15,28 @@ import { notifyNewProposal, notifyProposalUpdate, broadcastToProposal, generateW
 import { findMatches, getMatchingSummary } from "./matching";
 import { isValidCountry, isValidCity } from "@shared/schema";
 
+const MAX_OFFER_IMAGES = 5;
+const MAX_OFFER_IMAGE_BYTES = 2 * 1024 * 1024;
+
+function validateOfferImages(images: unknown): string | undefined {
+  if (images === undefined) return undefined;
+  if (!Array.isArray(images)) return "Images must be an array";
+  if (images.length > MAX_OFFER_IMAGES) {
+    return `You can attach up to ${MAX_OFFER_IMAGES} images`;
+  }
+
+  for (const image of images) {
+    if (typeof image !== "string") return "Invalid image";
+    const match = image.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+    if (!match) return "Only JPEG, PNG, and WebP images are supported";
+    if (Buffer.from(match[2], "base64").length > MAX_OFFER_IMAGE_BYTES) {
+      return "Each image must be 2 MB or smaller";
+    }
+  }
+
+  return undefined;
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -227,6 +249,9 @@ export async function registerRoutes(
   // Create offer
   app.post("/api/offers", requireAuth, async (req, res) => {
     try {
+      const imagesErr = validateOfferImages(req.body.images);
+      if (imagesErr) return res.status(400).json({ message: imagesErr });
+
       const locationErr = validateLocation(req.body.city, req.body.country);
       if (locationErr) return res.status(400).json({ message: locationErr });
 
@@ -252,6 +277,9 @@ export async function registerRoutes(
   // Update offer
   app.patch("/api/offers/:id", requireAuth, async (req, res) => {
     try {
+      const imagesErr = validateOfferImages(req.body.images);
+      if (imagesErr) return res.status(400).json({ message: imagesErr });
+
       const offerId = parseInt(req.params.id);
       const offer = await storage.getOffer(offerId);
       

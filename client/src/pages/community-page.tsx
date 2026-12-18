@@ -41,6 +41,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import type { Offer, Request, User } from "@shared/schema";
 import { CATEGORIES } from "@shared/schema";
+import { OfferImageGallery } from "@/components/offer-image-gallery";
 
 type CommunityOffer = Offer & { user: Pick<User, "id" | "name" | "role" | "city" | "country"> };
 type CommunityRequest = Request & { user: Pick<User, "id" | "name" | "role" | "city" | "country"> };
@@ -313,6 +314,9 @@ function CommunityCard({
         </div>
       </CardHeader>
       <CardContent>
+        {type === "offer" && (
+          <OfferImageGallery images={(item as CommunityOffer).images} className="mb-4" />
+        )}
         <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
           {item.description}
         </p>
@@ -321,7 +325,7 @@ function CommunityCard({
           {item.estimatedValue && (
             <span className="flex items-center gap-1">
               <DollarSign className="h-3 w-3" />
-              ${item.estimatedValue}
+              {item.estimatedValue}
             </span>
           )}
           {item.isRemoteFriendly && (

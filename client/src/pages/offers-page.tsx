@@ -55,6 +55,10 @@ import type { Offer } from "@shared/schema";
 import { CATEGORIES } from "@shared/schema";
 import { LocationPicker } from "@/components/location-picker";
 import { isValidCountry, isValidCity } from "@/lib/countries";
+import { OfferImageGallery } from "@/components/offer-image-gallery";
+
+const MAX_OFFER_IMAGES = 5;
+const MAX_OFFER_IMAGE_BYTES = 2 * 1024 * 1024;
 
 const offerSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
@@ -83,6 +87,8 @@ function OfferForm({
 }) {
   const { toast } = useToast();
   const { user } = useAuth();
+  const [images, setImages] = useState<string[]>(offer?.images ?? []);
+  const [isReadingImages, setIsReadingImages] = useState(false);
 
   const form = useForm<OfferFormData>({
     resolver: zodResolver(offerSchema),
@@ -104,6 +110,7 @@ function OfferForm({
         estimatedValue: data.estimatedValue ? parseInt(data.estimatedValue) : null,
         userId: user!.id,
         active: true,
+        images,
       };
       const res = await apiRequest("POST", "/api/offers", payload);
       return await res.json();
@@ -123,6 +130,7 @@ function OfferForm({
       const payload = {
         ...data,
         estimatedValue: data.estimatedValue ? parseInt(data.estimatedValue) : null,
+        images,
       };
       const res = await apiRequest("PATCH", `/api/offers/${offer!.id}`, payload);
       return await res.json();
@@ -145,7 +153,68 @@ function OfferForm({
     }
   };
 
-  const isPending = createMutation.isPending || updateMutation.isPending;
+  const isPending = createMutation.isPending || updateMutation.isPending || isReadingImages;
+
+  const handleImageSelection = async (files: FileList | null) => {
+    if (!files?.length) return;
+
+    const selectedFiles = Array.from(files);
+    const availableSlots = MAX_OFFER_IMAGES - images.length;
+    if (availableSlots <= 0) {
+      toast({
+        title: "Image limit reached",
+        description: `You can attach up to ${MAX_OFFER_IMAGES} images`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const validFiles = selectedFiles
+      .slice(0, availableSlots)
+      .filter((file) => {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          toast({
+            title: "Unsupported image",
+            description: `${file.name} is not a JPEG, PNG, or WebP image`,
+            variant: "destructive",
+          });
+          return false;
+        }
+        if (file.size > MAX_OFFER_IMAGE_BYTES) {
+          toast({
+            title: "Image too large",
+            description: `${file.name} must be 2 MB or smaller`,
+            variant: "destructive",
+          });
+          return false;
+        }
+        return true;
+      });
+
+    setIsReadingImages(true);
+    try {
+      const dataUrls = await Promise.all(
+        validFiles.map(
+          (file) =>
+            new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result as string);
+              reader.onerror = () => reject(reader.error);
+              reader.readAsDataURL(file);
+            }),
+        ),
+      );
+      setImages((current) => [...current, ...dataUrls]);
+    } catch {
+      toast({
+        title: "Failed to read image",
+        description: "Please choose the image again",
+        variant: "destructive",
+      });
+    } finally {
+      setIsReadingImages(false);
+    }
+  };
 
   return (
     <Form {...form}>
@@ -246,6 +315,48 @@ function OfferForm({
           onCountryChange={(v) => form.setValue("country", v, { shouldValidate: true })}
           onCityChange={(v) => form.setValue("city", v, { shouldValidate: true })}
         />
+
+        <div className="space-y-3">
+          <div>
+            <FormLabel>Images</FormLabel>
+            <FormDescription>
+              Add up to {MAX_OFFER_IMAGES} JPEG, PNG, or WebP images (2 MB each)
+            </FormDescription>
+          </div>
+          <Input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            disabled={isReadingImages || images.length >= MAX_OFFER_IMAGES}
+            onChange={(event) => {
+              void handleImageSelection(event.target.files);
+              event.target.value = "";
+            }}
+            data-testid="input-offer-images"
+          />
+          {images.length > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {images.map((image, index) => (
+                <div key={`${index}-${image.slice(0, 32)}`} className="relative">
+                  <img
+                    src={image}
+                    alt={`Offer image ${index + 1}`}
+                    className="h-28 w-full rounded-md object-cover"
+                  />
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    className="absolute right-1 top-1 h-7 px-2"
+                    onClick={() => setImages((current) => current.filter((_, i) => i !== index))}
+                  >
+                    Remove
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
         <FormField
           control={form.control}
@@ -349,6 +460,7 @@ function OfferCard({ offer, onEdit }: { offer: Offer; onEdit: (offer: Offer) => 
         </div>
       </CardHeader>
       <CardContent>
+        <OfferImageGallery images={offer.images} className="mb-4" />
         <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
           {offer.description}
         </p>

@@ -3,7 +3,7 @@ Deploy BizBarter from GitHub on Replit
 
 REPO:   https://github.com/vedang-raul/BizBarter
 BRANCH: main
-COMMIT: 3c4a7c1  (fix: use full page reload on login/logout to clear all stale state)
+COMMIT: 574ef1e118cff7fbec2cf8b740033792fc4ee673  (fix: use full page reload on login/logout to clear all stale state)
 
 ─────────────────────────────────────────────
 STEP 1 — Import the repo
@@ -13,7 +13,7 @@ STEP 1 — Import the repo
 3. Paste: https://github.com/vedang-raul/BizBarter
 4. Select branch: main
 5. After import, open the Shell and run:
-     git checkout 3c4a7c1
+     git checkout 574ef1e118cff7fbec2cf8b740033792fc4ee673
    (This pins you to the exact tested commit — do not skip this step.)
 
 ─────────────────────────────────────────────
